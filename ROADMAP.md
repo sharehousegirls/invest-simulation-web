@@ -72,5 +72,5 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 ## PR #18-1 재구현 기록 (2026-12-13)
 - 브랜치: `chatgpt/company-discovery-rebuild`
 - 범위: 독립 기업 발굴 화면, 기업 검색·업종/점수 필터·정렬, 재무 상세 및 최대 3개 기업 비교, 선택 기업의 기존 백테스트 유니버스 전달.
-- PR: 생성 후 번호 기록 예정.
+- PR: #23 — https://github.com/sharehousegirls/invest-simulation-web/pull/23
 - 검증: 순수 검색·정렬 로직 테스트 추가. GitHub Actions 및 브라우저 검증 결과는 PR 체크 확인 후 기록.

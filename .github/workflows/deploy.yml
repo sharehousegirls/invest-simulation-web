@@ -34,6 +34,12 @@ jobs:
         run: node tests/company-logic.mjs
       - name: Company page JavaScript syntax check
         run: node --check js/companies.js
+      - name: Install browser test runtime
+        run: npm install --no-save --package-lock=false playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Desktop and tablet browser regression
+        run: node tests/company-discovery-browser.mjs
       - name: Saved filter regression test
         run: node tests/filter-storage.mjs
       - name: Saved filter export test

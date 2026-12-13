@@ -225,7 +225,7 @@ async function compute() {
     rebalanceMonths: me.reb,
     transactionCost: fee,
     benchmark: bm,
-    candidateScope: runAudit.length ? 'full-filter-pass-at-each-rebalance' : 'not-captured-for-this-strategy',
+    candidateScope: cat === 'factor' && strat()?.custom ? 'full-filter-pass-at-each-rebalance' : 'not-captured-for-this-strategy',
     rebalanceSnapshots: runAudit
   });
   try { localStorage.setItem('qlab-last-run-snapshot', JSON.stringify(executionSnapshot)); } catch { /* Snapshot persistence must not block simulation. */ }

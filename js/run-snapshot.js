@@ -14,6 +14,19 @@ export function createExecutionSnapshot(input) {
     throw new TypeError('snapshot period must include start and end dates');
   }
   if (!Array.isArray(copy.rebalanceSnapshots)) throw new TypeError('rebalanceSnapshots must be an array');
+  copy.allocationSnapshots ??= []; // Backward-compatible with schemaVersion 1 snapshots created before allocation capture.
+  if (!Array.isArray(copy.allocationSnapshots)) throw new TypeError('allocationSnapshots must be an array');
+  for (const row of copy.allocationSnapshots) {
+    if (!Number.isInteger(row.index) || !Array.isArray(row.date) || !row.weights || typeof row.weights !== 'object' || Array.isArray(row.weights)) {
+      throw new TypeError('invalid allocation snapshot');
+    }
+    let total = 0;
+    for (const [ticker, weight] of Object.entries(row.weights)) {
+      if (!ticker || !Number.isFinite(weight) || weight < 0) throw new TypeError('invalid allocation weight');
+      total += weight;
+    }
+    if (total > 1.000001) throw new TypeError('allocation weights exceed 100%');
+  }
   for (const row of copy.rebalanceSnapshots) {
     if (!Number.isInteger(row.index) || !Array.isArray(row.date) || !Array.isArray(row.candidates) || !Array.isArray(row.selectedTickers)) {
       throw new TypeError('invalid rebalance snapshot');

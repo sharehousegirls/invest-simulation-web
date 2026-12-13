@@ -178,7 +178,7 @@ function build(over = {}) {
     c.reb = +c.reb; c.bySector = !!c.bySector;
     const [allow, ut] = univAllow(), tag = ut + ' · 필터 통과 전체';
     return { name: s.name + tag, reb: c.reb, needs: s.needs, cfg: c,
-      wf: () => { const f = s.fn(c); return t => { D.ALLOW = allow; try { const w = f(t); const rows = rankAt(t, c); runAudit.push({ index: t, date: [...D.dates[t]], candidates: rows.map(([ticker, score]) => ({ ticker, score })), selectedTickers: Object.keys(w) }); return w; } finally { D.ALLOW = null; } }; } };
+      wf: () => { const f = s.fn(c); return t => { D.ALLOW = allow; try { const w = f(t); const rows = rankAt(t, c); runAudit.push({ index: t, date: [...D.dates[t]], candidates: rows.map(([ticker, score]) => ({ ticker, score })), selectedTickers: Object.keys(w) }); recordAllocation(t, w); return w; } finally { D.ALLOW = null; } }; } };
   }
   s.ps.forEach(q => {
     const v = over[q.k] ?? (vals[s.id] || {})[q.k] ?? q.v;
@@ -191,14 +191,19 @@ function build(over = {}) {
   // 한국 팩터: 대상 시장 제한(코스피/코스닥). 전략마다 자기 범위를 기억해 고정 비교에도 그대로 쓰인다.
   const [allow, tag] = cat === 'factor' ? univAllow() : [null, ''];
   return { name: s.name + (p.a ? ' · ' + p.a : '') + tag, reb: +(p.reb || 1), needs: s.needs || [],
-    wf: () => { const f = s.fn(p); return t => { D.ALLOW = allow; const w = f(t); D.ALLOW = null; return w; }; } };
+    wf: () => { const f = s.fn(p); return t => { D.ALLOW = allow; try { const w = f(t); recordAllocation(t, w); return w; } finally { D.ALLOW = null; } }; } };
 }
 
 let seq = 0;
 let runAudit = [];
+let allocationAudit = [];
+function recordAllocation(t, weights) {
+  allocationAudit.push({ index: t, date: [...D.dates[t]], weights: { ...(weights || {}) } });
+}
 async function compute() {
   const my = ++seq, me = build();
   runAudit = [];
+  allocationAudit = [];
   if (me.needs.length) { $('srcline').dataset.busy = '1'; await ensureFields(me.needs); if (my !== seq) return; renderWarn(); }
   let a = +$('y0').value, b = +$('y1').value;
   if (b <= a) { b = a + 1; const opts = [...$('y1').options].map(o => +o.value); if (!opts.includes(b)) { b = opts.at(-1); } $('y1').value = b; }
@@ -227,7 +232,9 @@ async function compute() {
     transactionCost: fee,
     benchmark: bm,
     candidateScope: activeStrategy?.custom ? 'full-filter-pass-at-each-rebalance' : 'not-captured-for-this-strategy',
-    rebalanceSnapshots: runAudit
+    rebalanceSnapshots: runAudit,
+    allocationScope: 'actual-portfolio-weights-at-each-rebalance',
+    allocationSnapshots: allocationAudit
   });
   try { localStorage.setItem('qlab-last-run-snapshot', JSON.stringify(executionSnapshot)); } catch { /* Snapshot persistence must not block simulation. */ }
   last = { s, e, cap, dca, invested, series, executionSnapshot };

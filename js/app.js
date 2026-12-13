@@ -7,7 +7,7 @@ import { readSavedFilters, saveNamedFilter, deleteNamedFilter, getNamedFilter } 
 import { buildSavedFilterCsv } from './filter-export.js';
 
 // 점수 조합 전략 설정(기본값)
-const MULTI0 = { w: { value: 1, growth: 1, quality: 1, safety: 1, momentum: 1, dividend: 0 }, min: {}, bySector: false, capPct: '', n: 10, wt: 'eq', reb: 1 };
+const MULTI0 = { w: { value: 1, growth: 1, quality: 1, safety: 1, momentum: 1, dividend: 0 }, min: {}, bySector: false, capPct: '', wt: 'eq', reb: 1 };
 // 유명 퀀트 전략을 점수 가중치로 근사한 프리셋
 const PRESETS = [
   { l: '마법공식(그린블랫): 싸고 돈 잘 버는 기업', w: { value: 1, quality: 1 }, n: 20, reb: 12 },
@@ -120,12 +120,12 @@ function univAllow() {
 }
 function ruleHtml(s) {
   const p = curParams(s), wt = s.custom && p.wt === 'score' ? '점수가 높을수록 많이' : '똑같은 비중으로';
-  return `<li>대상: ${esc(univLabel())}</li>${s.pick(p).map(x => `<li>${esc(x)}</li>`).join('')}<li>상위 ${p.n ?? 10}개를 ${wt}, ${{ 1: '매달', 3: '석 달마다', 6: '여섯 달마다', 12: '1년마다' }[p.reb ?? 1] || '매달'} 다시 고르기</li>`;
+  return `<li>대상: ${esc(univLabel())}</li>${s.pick(p).map(x => `<li>${esc(x)}</li>`).join('')}<li>필터 통과 종목 전체를 ${wt}, ${{ 1: '매달', 3: '석 달마다', 6: '여섯 달마다', 12: '1년마다' }[p.reb ?? 1] || '매달'} 다시 구성하기</li>`;
 }
 const univLabel = () => (D.source !== 'real' ? '가상 종목 40개' : UNIV_OPTS[D.market]?.find(o => o[0] === univKey())?.[1] || D.UNIV);
 // 지금 화면의 파라미터 값(고르는 방법 설명용)
 function curParams(s) {
-  if (s.custom) { const c = multiCfg(); return { ...c, n: +c.n, reb: +c.reb }; }
+  if (s.custom) { const c = multiCfg(); return { ...c, reb: +c.reb }; }
   const p = {}; s.ps.forEach(q => { const v = (vals[s.id] || {})[q.k] ?? q.v; p[q.k] = q.type === 'sel' && !isNaN(+v) ? +v : q.type ? v : +v; }); return p;
 }
 function multiPanel() {
@@ -136,8 +136,7 @@ function multiPanel() {
       <td><select data-mw="${f.k}" aria-label="${f.l} 가중치">${opt([0, 1, 2, 3, 4, 5].map(x => [x, x ? '×' + x : '안 씀']), c.w[f.k])}</select></td>
       <td><input type="number" data-mm="${f.k}" min="0" max="100" step="5" value="${c.min[f.k] ?? ''}" placeholder="없음" aria-label="${f.l} 최소 점수" inputmode="numeric"></td></tr>`).join('')}</tbody></table>
     <label class="f">비교 범위<select data-mo="bySector">${opt([['', '전체 종목과 비교'], ['1', D.market === 'kr' ? '같은 시장(코스피·코스닥) 안에서 비교' : '같은 업종 안에서 비교']], c.bySector ? '1' : '')}</select></label>
-    <div class="row2"><label class="f">시가총액 범위<select data-mo="capPct">${opt([['', '전체'], [10, '상위 10%'], [20, '상위 20%'], [30, '상위 30%'], [50, '상위 50%'], [-50, '하위 50%'], [-30, '하위 30%']], c.capPct)}</select></label>
-    <label class="f">보유 종목 수<select data-mo="n">${opt([3, 5, 7, 10, 15, 20, 30].map(x => [x, x + '개']), c.n)}</select></label></div>
+    <label class="f">시가총액 범위<select data-mo="capPct">${opt([['', '전체'], [10, '상위 10%'], [20, '상위 20%'], [30, '상위 30%'], [50, '상위 50%'], [-50, '하위 50%'], [-30, '하위 30%']], c.capPct)}</select></label>
     <div class="row2"><label class="f">비중<select data-mo="wt">${opt([['eq', '똑같이'], ['score', '점수 높을수록 많이']], c.wt)}</select></label>
     <label class="f">리밸런싱<select data-mo="reb">${opt([[1, '매월'], [3, '분기'], [6, '반기'], [12, '매년']], c.reb)}</select></label></div>`;
 }
@@ -157,8 +156,8 @@ function build(over = {}) {
   const s = strat(), p = {};
   if (s.custom) {
     const c = { ...multiCfg(), ...over, flt: { ...(vals.flt || {}) } };
-    c.n = +c.n; c.reb = +c.reb; c.bySector = !!c.bySector;
-    const [allow, ut] = univAllow(), tag = ut + ` · ${c.n}종목`;
+    c.reb = +c.reb; c.bySector = !!c.bySector;
+    const [allow, ut] = univAllow(), tag = ut + ' · 필터 통과 전체';
     return { name: s.name + tag, reb: c.reb, needs: s.needs, cfg: c,
       wf: () => { const f = s.fn(c); return t => { D.ALLOW = allow; const w = f(t); D.ALLOW = null; return w; }; } };
   }
@@ -304,12 +303,7 @@ function robust(me, s, e, fee, bm, eq, beq) {
   // 2) 파라미터 민감도
   const st = cat === 'custom' ? null : strat();
   const np = st ? st.ps.filter(q => !q.type && (!q.opt || !Number.isNaN(parseFloat((vals[st.id] || {})[q.k] ?? q.v)))).slice(0, 3) : [];
-  if (st?.custom) {
-    const n0 = +multiCfg().n, rs = [];
-    for (const n of [Math.max(3, Math.round(n0 / 2)), Math.round(n0 * 1.5), n0 * 2]) { if (n === n0) continue; const b = build({ n }); rs.push(cg(run(b.wf(), s, e, b.reb, fee).eq)); }
-    const lo = Math.min(...rs), hi = Math.max(...rs);
-    row('종목 수 민감도 테스트', `보유 종목 수를 ${Math.max(3, Math.round(n0 / 2))}~${n0 * 2}개로 바꿔 다시 실행`, `연 ${pct(lo)} ~ ${pct(hi)}<br><small>원래 ${pct(base)}</small>`, lo > 0 && lo > base * .5);
-  }
+  // 멀티팩터는 필터 통과 종목 전체를 편입하므로 보유 종목 수 민감도 항목은 적용하지 않는다.
   if (np.length) {
     const rs = [];
     for (const q of np) for (const m of [.5, .75, 1.25, 1.5]) {

@@ -1,7 +1,7 @@
 // 전략 정의. fn(params) → (t → {자산: 비중})
 // 새 전략을 추가하려면 해당 분류 배열에 객체 하나를 넣으면 된다.
 import { D } from './data.js';
-import { sma, mom, rsi, vol, score13612, best, topN, rankOf } from './engine.js';
+import { sma, mom, rsi, vol, score13612, best, topN, rankOf, weightsForAll } from './engine.js';
 import { rankAt, SCORE_FIELDS, peg, graham, trend, factorScores, grahamDef, buffett, high52, capTop } from './scores.js';
 
 const pA = { k: 'a', l: '대상 자산', type: 'asset', v: 'SPY' };
@@ -39,15 +39,11 @@ export const STRATEGIES = {
         { k: 'by', l: '그중 고르는 기준', type: 'sel', v: 'pbr', opts: [['pbr', 'PBR 낮은 순(싼 소형주)'], ['roe', 'ROE 높은 순(돈 잘 버는 소형주)'], ['mom', '1년 상승률 높은 순(강한 소형주)'], ['cap', '시가총액 작은 순(가장 작은 회사)']] }, pN, pReb(3)],
       pick: p => [`시가총액 하위 ${p.pct}%(소형주)만 남기기`, { pbr: 'PBR이 낮은 순(적자·자본잠식 제외)', roe: 'ROE가 높은 순', mom: '최근 12개월(마지막 1개월 제외) 상승률이 높은 순', cap: '시가총액이 작은 순' }[p.by]],
       fn: p => t => { const sm = capTop(t, -p.pct); if (!sm) return {}; const sc = { pbr: k => -pos(D.PBR[k]?.[t]), roe: k => D.ROE[k]?.[t], mom: k => m121(k, t), cap: k => -D.CAP[k]?.[t] }[p.by]; return topN(k => (sm.has(k) ? sc(k) : NaN), t, p.n); } },
-    { id: 'multi', pick: p => [`가중치를 준 점수와 ‘최소 점수’·종목 필터를 통과한 종목만 남기기`, `종합점수(가중치를 준 점수들의 가중 평균)가 높은 순`], needs: SCORE_FIELDS, custom: true, name: '점수 조합(멀티팩터)', desc: '종목마다 가치·성장·수익성·안정성·모멘텀·배당 점수(0~100)를 매기고, 내가 정한 가중치로 종합점수를 만들어 상위 종목에 집중 투자합니다. 최소 점수로 마음에 들지 않는 종목을 걸러낼 수 있어요.', ps: [],
+    { id: 'multi', pick: p => [`가중치를 준 점수와 ‘최소 점수’·종목 필터를 통과한 종목만 남기기`, `종합점수(가중치를 준 점수들의 가중 평균)가 높은 순`], needs: SCORE_FIELDS, custom: true, name: '점수 조합(멀티팩터)', desc: '종목마다 가치·성장·수익성·안정성·모멘텀·배당 점수(0~100)를 매기고, 내가 정한 가중치로 종합점수를 만들어 필터를 통과한 모든 종목에 분산 투자합니다. 최소 점수로 마음에 들지 않는 종목을 걸러낼 수 있어요.', ps: [],
       fn: p0 => t => {
         const p = { w: { value: 1, growth: 1, quality: 1, safety: 1, momentum: 1 }, min: {}, n: 10, wt: 'eq', ...p0 };
-        const rows = rankAt(t, p).slice(0, p.n);
-        if (!rows.length) return {};
-        const w = {};
-        if (p.wt === 'score') { const s = rows.reduce((a, r) => a + r[1], 0); rows.forEach(r => (w[r[0]] = r[1] / s)); }
-        else rows.forEach(r => (w[r[0]] = 1 / rows.length));
-        return w;
+        const rows = rankAt(t, p);
+        return weightsForAll(rows, p.wt);
       } },
     { id: 'screen', pick: p => [`입력한 조건(PER·PBR·ROE·PEG 등)을 모두 만족하는 종목만 남기기`, `고른 정렬 기준 순`], needs: ['per', 'pbr', 'roe', 'bps', 'eps', 'debt', 'cap', 'psr', 'fs', 'z'], name: '조건 검색(스크리너)', desc: 'PER·PBR·ROE·BPS·EPS·부채비율·시가총액 조건을 모두 만족하는 종목만 남긴 뒤, 정렬 기준 상위 종목을 같은 비중으로 담습니다. 칸을 비우면 그 조건은 쓰지 않습니다.',
       ps: [

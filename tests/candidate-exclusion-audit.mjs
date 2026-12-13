@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { D, loadFromObject } from '../js/data.js';
+import { rankAtWithReasons } from '../js/scores.js';
+loadFromObject(null, 'us');
+const cfg={w:{value:1,growth:1,quality:1,safety:1,momentum:1,dividend:0},min:{},bySector:false,capPct:'',flt:{}};
+const t=180;
+D.P.S01[t]=NaN;
+const result=rankAtWithReasons(t,cfg);
+assert.ok(result.excluded.some(x=>x.ticker==='S01'&&x.reason==='price-missing-or-invalid'));
+assert.ok(result.rows.every(x=>Number.isFinite(x[1])));
+D.ALLOW=new Set(['S02']);
+const scoped=rankAtWithReasons(t,cfg);
+assert.ok(scoped.excluded.some(x=>x.ticker==='S03'&&x.reason==='outside-selected-universe'));
+D.ALLOW=null;
+assert.equal(new Set(result.excluded.map(x=>x.ticker)).size,result.excluded.length);
+console.log('candidate exclusion audit tests passed');

@@ -2,7 +2,7 @@ import { D, loadData, ensureFields } from './data.js';
 import { run, stats } from './engine.js';
 import { createExecutionSnapshot, serializeExecutionSnapshot } from './run-snapshot.js';
 import { STRATEGIES as ST, customStrategy, SECTORS } from './strategies.js';
-import { FACTORS, SCORE_FIELDS, factorScores, rankAt, composite, peg, graham, trend, pegy, acqMult, high52, grahamDef, buffett, FILTERS } from './scores.js';
+import { FACTORS, SCORE_FIELDS, factorScores, rankAt, rankAtWithReasons, composite, peg, graham, trend, pegy, acqMult, high52, grahamDef, buffett, FILTERS } from './scores.js';
 // ChatGPT: 저장한 필터의 저장소 접근을 별도 모듈로 관리합니다.
 import { readSavedFilters, saveNamedFilter, deleteNamedFilter, getNamedFilter, nextSavedFilterName } from './filter-storage.js';
 import { buildSavedFilterCsv } from './filter-export.js';
@@ -178,7 +178,7 @@ function build(over = {}) {
     c.reb = +c.reb; c.bySector = !!c.bySector;
     const [allow, ut] = univAllow(), tag = ut + ' · 필터 통과 전체';
     return { name: s.name + tag, reb: c.reb, needs: s.needs, cfg: c,
-      wf: () => { const f = s.fn(c); return t => { D.ALLOW = allow; try { const w = f(t); const rows = rankAt(t, c); runAudit.push({ index: t, date: [...D.dates[t]], candidates: rows.map(([ticker, score]) => ({ ticker, score })), selectedTickers: Object.keys(w) }); recordAllocation(t, w); return w; } finally { D.ALLOW = null; } }; } };
+      wf: () => { const f = s.fn(c); return t => { D.ALLOW = allow; try { const w = f(t); const audit = rankAtWithReasons(t, c); runAudit.push({ index: t, date: [...D.dates[t]], candidates: audit.rows.map(([ticker, score]) => ({ ticker, score })), excludedCandidates: audit.excluded, selectedTickers: Object.keys(w) }); recordAllocation(t, w); return w; } finally { D.ALLOW = null; } }; } };
   }
   s.ps.forEach(q => {
     const v = over[q.k] ?? (vals[s.id] || {})[q.k] ?? q.v;

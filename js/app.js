@@ -112,11 +112,29 @@ const UNIV_OPTS = {
 };
 const univKey = () => { const u = vals['__univ_' + D.market] || 'all'; return UNIV_OPTS[D.market]?.some(o => o[0] === u) ? u : 'all'; };
 const univSel = () => D.source !== 'real' ? '' : `<label class="f">대상 종목<select data-univ="1">${UNIV_OPTS[D.market].map(o => `<option value="${o[0]}"${univKey() === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
+function companySelection() {
+  try {
+    const keys = JSON.parse(localStorage.getItem('qlab-company-selection') || '[]');
+    return Array.isArray(keys) ? [...new Set(keys.filter(k => typeof k === 'string' && D.SK.includes(k)))] : [];
+  } catch { return []; }
+}
+function renderCompanyScope() {
+  const keys = companySelection();
+  $('fnote').innerHTML = keys.length
+    ? `기업 발굴에서 전달된 ${keys.length}개 종목만 점수판과 팩터 전략에 적용합니다. <button type="button" class="linkbtn" data-clear-company-scope>범위 해제</button>`
+    : '필터와 점수 비중은 ‘점수 조합(멀티팩터)’ 백테스트에도 그대로 쓰여요.';
+}
 function univAllow() {
   const u = univKey();
-  if (u === 'all') return [null, ''];
   const f = { KOSPI: k => D.SECTOR[k] === 'KOSPI', KOSDAQ: k => D.SECTOR[k] === 'KOSDAQ', SP500: k => D.IDX[k] === 1, NOTSP: k => D.IDX[k] === 0 }[u];
-  return [new Set(D.SK.filter(f)), ' · ' + UNIV_OPTS[D.market].find(o => o[0] === u)[1]];
+  let allow = u === 'all' ? null : new Set(D.SK.filter(f));
+  const selected = companySelection();
+  if (selected.length) {
+    const filtered = selected.filter(k => !allow || allow.has(k));
+    allow = new Set(filtered);
+    return [allow, ` · 기업 발굴 선택 ${filtered.length}개`];
+  }
+  return [allow, u === 'all' ? '' : ' · ' + UNIV_OPTS[D.market].find(o => o[0] === u)[1]];
 }
 function ruleHtml(s) {
   const p = curParams(s), wt = s.custom && p.wt === 'score' ? '점수가 높을수록 많이' : '똑같은 비중으로';
@@ -372,6 +390,10 @@ function bindFilters() {
   $('fbar').addEventListener('click', e => {
     const a = e.target.closest('[data-fa]')?.dataset.fa;
     if (a === 'reset') { vals.flt = {}; selectedSavedFilter = ''; save(); renderFilters(); board(); }
+    if (e.target.closest('[data-clear-company-scope]')) {
+      try { localStorage.removeItem('qlab-company-selection'); } catch {}
+      renderCompanyScope(); board(); return;
+    }
     if (a === 'save') {
       const name = ($('fname').value || '').trim() || `내 필터 ${Object.keys(loadSaved()).length + 1}`;
       const result = saveNamedFilter(name, vals.flt || {});
@@ -451,7 +473,7 @@ function showView(v, run = true) {
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   try { history.replaceState(null, '', v === 'sc' ? '#screener' : location.pathname); } catch (e) { /* 무시 */ }
   if (!run) return;
-  if (v === 'sc') { $('head').textContent = '종목 찾기'; renderFilters(); renderWeights(); board(); } else compute();
+  if (v === 'sc') { $('head').textContent = '종목 찾기'; renderFilters(); renderWeights(); renderCompanyScope(); board(); } else compute();
 }
 function bindViews() {
   $('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) showView(b.dataset.v); };
@@ -566,7 +588,7 @@ async function switchMarket(m) {
   pins = [];
   if (D.market === 'kr' && cat === 'alloc') cat = 'factor';
   setupSource(); setupYears(); renderCtl(); renderFilters(); feeLabels();
-  if (view === 'sc') { $('head').textContent = '종목 찾기'; renderWeights(); board(); } else compute();
+  if (view === 'sc') { $('head').textContent = '종목 찾기'; renderWeights(); renderCompanyScope(); board(); } else compute();
 }
 
 (async () => {

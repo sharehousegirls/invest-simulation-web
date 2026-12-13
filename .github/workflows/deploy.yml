@@ -30,6 +30,16 @@ jobs:
           node-version: 22
       - name: Strategy smoke test
         run: node tests/smoke.mjs
+      - name: Company discovery logic test
+        run: node tests/company-logic.mjs
+      - name: Company page JavaScript syntax check
+        run: node --check js/companies.js
+      - name: Install browser test runtime
+        run: npm install --no-save --package-lock=false playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Desktop and tablet browser regression
+        run: node tests/company-discovery-browser.mjs
       - name: Saved filter regression test
         run: node tests/filter-storage.mjs
       - name: Saved filter export test
@@ -61,12 +71,15 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html css js _site/
+          cp companies.html _site/
           mkdir -p _site/data
           for m in us kr; do if [ -d data/$m ]; then cp -r data/$m _site/data/; fi; done
           # 배포마다 파일 주소에 버전을 붙여 브라우저가 예전 화면을 쓰지 않게 함
           V="${GITHUB_SHA::7}"
-          sed -i "s#css/app.css#css/app.css?v=$V#; s#js/app.js#js/app.js?v=$V#" _site/index.html
-          sed -i -E "s#from '\./([a-z]+)\.js'#from './\1.js?v=$V'#g" _site/js/*.js
+          sed -i "s#css/app.css#css/app.css?v=$V#" _site/index.html
+          sed -i "s#css/app.css#css/app.css?v=$V#; s#css/companies.css#css/companies.css?v=$V#; s#js/companies.js#js/companies.js?v=$V#" _site/companies.html
+          sed -i "s#js/app.js#js/app.js?v=$V#" _site/index.html
+          sed -i -E "s#from '\./([a-z0-9-]+)\.js'#from './\1.js?v=$V'#g" _site/js/*.js
           grep -c "?v=$V" _site/index.html _site/js/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

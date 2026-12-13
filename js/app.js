@@ -303,12 +303,7 @@ function robust(me, s, e, fee, bm, eq, beq) {
   // 2) 파라미터 민감도
   const st = cat === 'custom' ? null : strat();
   const np = st ? st.ps.filter(q => !q.type && (!q.opt || !Number.isNaN(parseFloat((vals[st.id] || {})[q.k] ?? q.v)))).slice(0, 3) : [];
-  if (st?.custom) {
-    const n0 = +multiCfg().n, rs = [];
-    for (const n of [Math.max(3, Math.round(n0 / 2)), Math.round(n0 * 1.5), n0 * 2]) { if (n === n0) continue; const b = build({ n }); rs.push(cg(run(b.wf(), s, e, b.reb, fee).eq)); }
-    const lo = Math.min(...rs), hi = Math.max(...rs);
-    row('종목 수 민감도 테스트', `보유 종목 수를 ${Math.max(3, Math.round(n0 / 2))}~${n0 * 2}개로 바꿔 다시 실행`, `연 ${pct(lo)} ~ ${pct(hi)}<br><small>원래 ${pct(base)}</small>`, lo > 0 && lo > base * .5);
-  }
+  // 멀티팩터는 필터 통과 종목 전체를 편입하므로 보유 종목 수 민감도 항목은 적용하지 않는다.
   if (np.length) {
     const rs = [];
     for (const q of np) for (const m of [.5, .75, 1.25, 1.5]) {

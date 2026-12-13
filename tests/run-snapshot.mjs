@@ -15,14 +15,19 @@ const input = {
   transactionCost: 0.001,
   benchmark: 'SPY',
   candidateScope: 'full-filter-pass-at-each-rebalance',
-  allocationScope: 'actual-portfolio-weights-at-each-rebalance',\n  allocationSnapshots: [{ index: 12, date: [2021, 1], weights: { AAA: 0.6, BBB: 0.4 } }],\n  rebalanceSnapshots: [{ index: 12, date: [2021, 1], candidates: [{ ticker: 'AAA', score: 88 }, { ticker: 'BBB', score: 77 }], selectedTickers: ['AAA', 'BBB'] }]
+  allocationScope: 'actual-portfolio-weights-at-each-rebalance',
+  allocationSnapshots: [{ index: 12, date: [2021, 1], weights: { AAA: 0.6, BBB: 0.4 } }],
+  rebalanceSnapshots: [{ index: 12, date: [2021, 1], candidates: [{ ticker: 'AAA', score: 88 }, { ticker: 'BBB', score: 77 }], selectedTickers: ['AAA', 'BBB'] }]
 };
 const snapshot = createExecutionSnapshot(input);
 assert.equal(snapshot.schemaVersion, 1);
 const exported = JSON.parse(serializeExecutionSnapshot(snapshot));
 assert.equal(exported.schemaVersion, 1);
 assert.deepEqual(exported.rebalanceSnapshots[0].candidates, snapshot.rebalanceSnapshots[0].candidates);
-assert.equal(snapshot.rebalanceSnapshots[0].candidates.length, 2);\nassert.deepEqual(exported.allocationSnapshots[0].weights, { AAA: 0.6, BBB: 0.4 });\nassert.throws(() => createExecutionSnapshot({ ...input, allocationSnapshots: [{ index: 1, date: [2020, 1], weights: { AAA: 1.2 } }] }), /exceed 100%/);\nassert.throws(() => createExecutionSnapshot({ ...input, allocationSnapshots: [{ index: 1, date: [2020, 1], weights: { AAA: -0.1 } }] }), /invalid allocation weight/);
+assert.equal(snapshot.rebalanceSnapshots[0].candidates.length, 2);
+assert.deepEqual(exported.allocationSnapshots[0].weights, { AAA: 0.6, BBB: 0.4 });
+assert.throws(() => createExecutionSnapshot({ ...input, allocationSnapshots: [{ index: 1, date: [2020, 1], weights: { AAA: 1.2 } }] }), /exceed 100%/);
+assert.throws(() => createExecutionSnapshot({ ...input, allocationSnapshots: [{ index: 1, date: [2020, 1], weights: { AAA: -0.1 } }] }), /invalid allocation weight/);
 assert.ok(Object.isFrozen(snapshot));
 assert.ok(Object.isFrozen(snapshot.rebalanceSnapshots[0].candidates[0]));
 input.rebalanceSnapshots[0].candidates[0].ticker = 'CHANGED';

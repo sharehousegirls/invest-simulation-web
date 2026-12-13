@@ -144,7 +144,7 @@ function buildRows() {
   scores = factorScores(latest);
   allRows = D.SK.filter(k => D.P[k]?.[latest] > 0).map(key => {
     const f = scores[key] || {};
-    return { key, name: D.NAME[key] || key, factors: f, total: composite(f, DEFAULT_WEIGHTS),
+    return { key, name: D.NAME[key] || key, sector: D.SECTOR[key], factors: f, total: composite(f, DEFAULT_WEIGHTS),
       cap: D.CAP[key]?.[latest], per: D.PER[key]?.[latest], roe: D.ROE[key]?.[latest] };
   });
   initSectorOptions();

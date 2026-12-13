@@ -82,3 +82,15 @@ export function stats(eq, s) {
   return { cagr: eq[n] ** (12 / n) - 1, vol: sd, sharpe: sd ? (mu - rf) * 12 / sd : 0, mdd: dd, fin: eq[n],
     bestY: bestE[1], bestYr: bestE[0], worstY: worstE[1], worstYr: worstE[0] };
 }
+
+// 모든 필터 통과 후보를 포트폴리오 크기 제한 없이 비중화한다.
+export function weightsForAll(rows, mode = 'eq') {
+  const eligible = (Array.isArray(rows) ? rows : []).filter(r => Array.isArray(r) && r.length >= 2 && typeof r[0] === 'string' && Number.isFinite(r[1]));
+  if (!eligible.length) return {};
+  if (mode === 'score') {
+    const total = eligible.reduce((sum, row) => sum + Math.max(0, row[1]), 0);
+    if (total > 0) return Object.fromEntries(eligible.map(([ticker, score]) => [ticker, Math.max(0, score) / total]).filter(([, weight]) => weight > 0));
+  }
+  const weight = 1 / eligible.length;
+  return Object.fromEntries(eligible.map(([ticker]) => [ticker, weight]));
+}

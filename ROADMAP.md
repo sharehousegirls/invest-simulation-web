@@ -90,3 +90,11 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 스냅샷은 별도 localStorage 키 `qlab-last-run-snapshot`에 저장하며 기존 사용자 설정·저장 필터 키는 변경하지 않는다.
 - 범위: 현재 구현은 멀티팩터 전략의 전체 필터 후보를 리밸런싱별로 기록한다. 다른 전략의 전체 후보 집합 기록은 미완료.
 - 테스트: `tests/run-snapshot.mjs` 추가. PR CI에서 실행 결과를 확인한다.
+
+
+## 실행 스냅샷 보강 (2026-12-13)
+- 기능 브랜치: `chatgpt/all-strategy-allocation-snapshots`
+- 범위: 멀티팩터 외 전략도 실제 리밸런싱 시점의 편입 티커·비중을 별도 `allocationSnapshots`로 기록. 기존 멀티팩터 전체 후보 `rebalanceSnapshots`는 그대로 유지하며, 다른 전략의 전체 필터 후보를 수집했다고 과장하지 않는다.
+- 검증: 스냅샷 비중의 음수·비유한 값·합계 100% 초과를 거부하도록 회귀 테스트 추가. PR CI에서 전체 `npm test` 및 브라우저 테스트 결과 확인 예정.
+- 상태: 구현 후 PR/CI 검증 대기. PC/태블릿 실기기 검증은 이 실행에서 수행하지 않음.
+- 다음 우선순위: 전체 전략 후보의 제외 사유 기록 → Current Strategy Simulation → 시점별 유니버스/생존편향 안내.

@@ -174,6 +174,43 @@ export function rankAt(t, cfg) {
   return rows.sort((a, b) => b[1] - a[1]);
 }
 
+// Return every universe member with its first exclusion reason for reproducible audits.
+export function rankAtWithReasons(t, cfg) {
+  const sc = factorScores(t, cfg.bySector), top = capTop(t, +cfg.capPct);
+  const rows = [], excluded = [];
+  for (const k of D.SK) {
+    let reason = null;
+    if (!(D.P[k]?.[t] > 0)) reason = 'price-missing-or-invalid';
+    else if (!sc[k]) reason = 'factor-score-unavailable';
+    else if (D.ALLOW && !D.ALLOW.has(k)) reason = 'outside-selected-universe';
+    else if (!bigEnough(k, t)) reason = 'below-minimum-market-cap';
+    else if (top && !top.has(k)) reason = 'outside-market-cap-percentile';
+    const v = sc[k];
+    if (!reason) for (const f of FACTORS) {
+      const min = cfg.min?.[f.k];
+      if (min !== '' && min != null && Number.isFinite(+min) && !(v[f.k] >= +min)) {
+        reason = Number.isFinite(v[f.k]) ? 'factor-minimum-not-met:' + f.k : 'factor-score-missing:' + f.k;
+        break;
+      }
+    }
+    let score = NaN;
+    if (!reason) { score = composite(v, cfg.w); if (!Number.isFinite(score)) reason = 'composite-score-unavailable'; }
+    if (!reason && cfg.flt) for (const F of FILTERS) {
+      const selected = cfg.flt[F.k];
+      if (selected === '' || selected == null || (F.us && D.market !== 'us')) continue;
+      let pass = true;
+      if (F.sel) pass = D.SECTOR[k] === selected;
+      else { const range = F.o[+selected]; if (range) { const x = F.f(k, t, { ...v, c: score }); pass = Number.isFinite(x) && x >= range[1] && x <= range[2]; } }
+      if (!pass) { reason = 'user-filter-not-met:' + F.k; break; }
+    }
+    if (reason) excluded.push({ ticker: k, reason });
+    else rows.push([k, score, v]);
+  }
+  rows.sort((x, y) => y[1] - x[1]);
+  return { rows, excluded };
+}
+
+
 // ---------- 종목 필터 (점수판·점수 조합 전략 공통) ----------
 // 각 필터: 값 함수와 고를 수 있는 구간 [이름, 최소, 최대]
 const avg = a => a.reduce((x, y) => x + y, 0) / a.length;

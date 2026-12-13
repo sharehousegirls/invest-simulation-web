@@ -1,5 +1,6 @@
 import { D, loadData, ensureFields } from './data.js';
 import { run, stats } from './engine.js';
+import { createExecutionSnapshot } from './run-snapshot.js';
 import { STRATEGIES as ST, customStrategy, SECTORS } from './strategies.js';
 import { FACTORS, SCORE_FIELDS, factorScores, rankAt, composite, peg, graham, trend, pegy, acqMult, high52, grahamDef, buffett, FILTERS } from './scores.js';
 // ChatGPT: 저장한 필터의 저장소 접근을 별도 모듈로 관리합니다.
@@ -177,7 +178,7 @@ function build(over = {}) {
     c.reb = +c.reb; c.bySector = !!c.bySector;
     const [allow, ut] = univAllow(), tag = ut + ' · 필터 통과 전체';
     return { name: s.name + tag, reb: c.reb, needs: s.needs, cfg: c,
-      wf: () => { const f = s.fn(c); return t => { D.ALLOW = allow; const w = f(t); D.ALLOW = null; return w; }; } };
+      wf: () => { const f = s.fn(c); return t => { D.ALLOW = allow; try { const w = f(t); const rows = rankAt(t, c); runAudit.push({ index: t, date: [...D.dates[t]], candidates: rows.map(([ticker, score]) => ({ ticker, score })), selectedTickers: Object.keys(w) }); return w; } finally { D.ALLOW = null; } }; } };
   }
   s.ps.forEach(q => {
     const v = over[q.k] ?? (vals[s.id] || {})[q.k] ?? q.v;
@@ -194,8 +195,10 @@ function build(over = {}) {
 }
 
 let seq = 0;
+let runAudit = [];
 async function compute() {
   const my = ++seq, me = build();
+  runAudit = [];
   if (me.needs.length) { $('srcline').dataset.busy = '1'; await ensureFields(me.needs); if (my !== seq) return; renderWarn(); }
   let a = +$('y0').value, b = +$('y1').value;
   if (b <= a) { b = a + 1; const opts = [...$('y1').options].map(o => +o.value); if (!opts.includes(b)) { b = opts.at(-1); } $('y1').value = b; }
@@ -209,7 +212,24 @@ async function compute() {
   // 적립식: 매달 말 수익 반영 후 dca만큼 추가 → 평가액(만원)
   for (const se of series) { const m = [cap]; for (let i = 1; i < se.eq.length; i++) m.push(m[i - 1] * se.eq[i] / se.eq[i - 1] + dca); se.money = m; }
   const invested = Array.from({ length: series[0].eq.length }, (_, i) => cap + dca * i);
-  last = { s, e, cap, dca, invested, series };
+  const executionSnapshot = createExecutionSnapshot({
+    createdAt: new Date().toISOString(),
+    market: D.market,
+    dataSource: D.source,
+    dataUpdated: D.updated || null,
+    frequency: 'monthly',
+    period: { start: [...D.dates[s]], end: [...D.dates[e]] },
+    strategy: { id: strat()?.id || cat, name: me.name, category: cat, parameters: cat === 'factor' && strat()?.custom ? multiCfg() : (vals[strat()?.id] || {}) },
+    universe: { label: univLabel(), marketPolicy: univKey(), companySelection: companySelection() },
+    filters: vals.flt || {},
+    rebalanceMonths: me.reb,
+    transactionCost: fee,
+    benchmark: bm,
+    candidateScope: cat === 'factor' && strat()?.custom ? 'full-filter-pass-at-each-rebalance' : 'not-captured-for-this-strategy',
+    rebalanceSnapshots: runAudit
+  });
+  try { localStorage.setItem('qlab-last-run-snapshot', JSON.stringify(executionSnapshot)); } catch { /* Snapshot persistence must not block simulation. */ }
+  last = { s, e, cap, dca, invested, series, executionSnapshot };
   draw(); drawDD(); table(); heat(series[0].eq, s); holdings(r0.last, e); trades(tlog);
   robust(me, s, e, fee, bm, series[0].eq, series.at(-1).eq);
   $('head').textContent = me.name;

@@ -48,6 +48,8 @@ jobs:
         run: node tests/filter-export.mjs
       - name: All-passing universe policy test
         run: node tests/universe-policy.mjs
+      - name: Execution snapshot regression test
+        run: node tests/run-snapshot.mjs
       - name: App JavaScript syntax check
         run: node --check js/app.js
 

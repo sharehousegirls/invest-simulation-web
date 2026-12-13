@@ -1,5 +1,5 @@
 import { D, loadData, ensureFields } from './data.js';
-import { run, stats, weightsForAll } from './engine.js';
+import { run, stats } from './engine.js';
 import { createExecutionSnapshot } from './run-snapshot.js';
 import { STRATEGIES as ST, customStrategy, SECTORS } from './strategies.js';
 import { FACTORS, SCORE_FIELDS, factorScores, rankAt, composite, peg, graham, trend, pegy, acqMult, high52, grahamDef, buffett, FILTERS } from './scores.js';

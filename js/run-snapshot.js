@@ -28,3 +28,7 @@ export function createExecutionSnapshot(input) {
   }
   return deepFreeze({ schemaVersion: 1, ...copy });
 }
+
+export function serializeExecutionSnapshot(snapshot) {
+  return JSON.stringify(createExecutionSnapshot(snapshot), null, 2);
+}

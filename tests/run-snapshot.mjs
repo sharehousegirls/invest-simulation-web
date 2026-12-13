@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createExecutionSnapshot } from '../js/run-snapshot.js';
+import { createExecutionSnapshot, serializeExecutionSnapshot } from '../js/run-snapshot.js';
 
 const input = {
   createdAt: '2026-12-13T12:00:00.000Z',
@@ -19,6 +19,9 @@ const input = {
 };
 const snapshot = createExecutionSnapshot(input);
 assert.equal(snapshot.schemaVersion, 1);
+const exported = JSON.parse(serializeExecutionSnapshot(snapshot));
+assert.equal(exported.schemaVersion, 1);
+assert.deepEqual(exported.rebalanceSnapshots[0].candidates, snapshot.rebalanceSnapshots[0].candidates);
 assert.equal(snapshot.rebalanceSnapshots[0].candidates.length, 2);
 assert.ok(Object.isFrozen(snapshot));
 assert.ok(Object.isFrozen(snapshot.rebalanceSnapshots[0].candidates[0]));

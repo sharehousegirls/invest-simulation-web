@@ -15,7 +15,7 @@ try {
   await desktop.waitForFunction(() => {
     const text = document.querySelector('#data-status')?.textContent || '';
     return !text.includes('불러오는 중') && !text.includes('계산 중');
-  }, { timeout: 90000 });
+  }, null, { timeout: 90000 });
   const firstRow = desktop.locator('#company-rows tr[data-key]').first();
   await firstRow.waitFor({ state: 'visible', timeout: 30000 });
   const ticker = await firstRow.locator('.ticker').textContent();

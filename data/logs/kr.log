@@ -7,11 +7,9 @@ ok test_parse_multi_extended_accounts
 ok test_investor_metrics
   naver_api: 2598개
 한국 종목 2598개
-HTTP Error 401: {"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
-HTTP Error 401: {"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: 377460.KQ"}}}
 $377460.KQ: possibly delisted; no timezone found
-HTTP Error 401: {"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
-HTTP Error 401: {"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: 121800.KQ"}}}
 $121800.KQ: possibly delisted; no timezone found
 
 2 Failed downloads:
@@ -28,10 +26,10 @@ $068940.KQ: possibly delisted; no timezone found
 
 1 Failed download:
 ['068940.KQ']: possibly delisted; no timezone found
-$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-12)
+$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
 
 1 Failed download:
-['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-12)
+['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
   retry 1: ['121800.KQ', '377460.KQ', '066410.KQ', '217480.KQ', '068940.KQ', '043220.KQ']
 $121800.KQ: possibly delisted; no timezone found
 
@@ -53,10 +51,10 @@ $068940.KQ: possibly delisted; no timezone found
 
 1 Failed download:
 ['068940.KQ']: possibly delisted; no timezone found
-$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-12)
+$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
 
 1 Failed download:
-['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-12)
+['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
   retry 2: ['121800.KQ', '377460.KQ', '066410.KQ', '217480.KQ', '068940.KQ', '043220.KQ']
 $121800.KQ: possibly delisted; no timezone found
 
@@ -78,10 +76,10 @@ $068940.KQ: possibly delisted; no timezone found
 
 1 Failed download:
 ['068940.KQ']: possibly delisted; no timezone found
-$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-12)
+$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
 
 1 Failed download:
-['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-12)
+['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
   retry 3: ['121800.KQ', '377460.KQ', '066410.KQ', '217480.KQ', '068940.KQ', '043220.KQ']
 $121800.KQ: possibly delisted; no timezone found
 
@@ -103,14 +101,14 @@ $068940.KQ: possibly delisted; no timezone found
 
 1 Failed download:
 ['068940.KQ']: possibly delisted; no timezone found
-$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-12)
+$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
 
 1 Failed download:
-['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-12)
+['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
   no price data: 121800.KQ
   no price data: 377460.KQ
   no price data: 066410.KQ
   no price data: 217480.KQ
   no price data: 068940.KQ
   no price data: 043220.KQ
-result: cancelled at 2026-12-12T15:50:42Z
+result: cancelled at 2026-12-13T13:39:41Z

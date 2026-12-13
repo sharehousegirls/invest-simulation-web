@@ -50,6 +50,8 @@ jobs:
         run: node tests/universe-policy.mjs
       - name: Execution snapshot regression test
         run: node tests/run-snapshot.mjs
+      - name: Candidate exclusion audit regression test
+        run: node tests/candidate-exclusion-audit.mjs
       - name: App JavaScript syntax check
         run: node --check js/app.js
 

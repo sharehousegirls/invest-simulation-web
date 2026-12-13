@@ -3,7 +3,7 @@ import { run, stats } from './engine.js';
 import { STRATEGIES as ST, customStrategy, SECTORS } from './strategies.js';
 import { FACTORS, SCORE_FIELDS, factorScores, rankAt, composite, peg, graham, trend, pegy, acqMult, high52, grahamDef, buffett, FILTERS } from './scores.js';
 // ChatGPT: 저장한 필터의 저장소 접근을 별도 모듈로 관리합니다.
-import { readSavedFilters, saveNamedFilter, deleteNamedFilter, getNamedFilter } from './filter-storage.js';
+import { readSavedFilters, saveNamedFilter, deleteNamedFilter, getNamedFilter, nextSavedFilterName } from './filter-storage.js';
 import { buildSavedFilterCsv } from './filter-export.js';
 
 // 점수 조합 전략 설정(기본값)
@@ -384,6 +384,9 @@ function bindFilters() {
         vals.flt = saved;
         save(); renderFilters(); board();
         $('fnote').textContent = `‘${selectedSavedFilter}’ 필터를 불러왔어요.`;
+      } else {
+        renderFilters();
+        $('fnote').textContent = '저장 필터 선택을 해제했어요.';
       }
     }
   });
@@ -395,10 +398,12 @@ function bindFilters() {
       renderCompanyScope(); board(); return;
     }
     if (a === 'save') {
-      const name = ($('fname').value || '').trim() || `내 필터 ${Object.keys(loadSaved()).length + 1}`;
+      const name = ($('fname').value || '').trim() || nextSavedFilterName(loadSaved());
       const result = saveNamedFilter(name, vals.flt || {});
       if (!result.ok) {
-        $('fnote').textContent = '브라우저 저장 공간에 기록하지 못했어요. 저장 공간 설정을 확인해 주세요.';
+        $('fnote').textContent = result.reason === 'invalid-name'
+          ? '이 이름은 저장 필터 이름으로 사용할 수 없어요.'
+          : '브라우저 저장 공간에 기록하지 못했어요. 저장 공간 설정을 확인해 주세요.';
         return;
       }
       selectedSavedFilter = name;

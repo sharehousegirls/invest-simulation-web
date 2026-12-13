@@ -40,6 +40,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Desktop and tablet browser regression
         run: node tests/company-discovery-browser.mjs
+      - name: Saved filter browser regression
+        run: node tests/saved-filter-browser.mjs
       - name: Saved filter regression test
         run: node tests/filter-storage.mjs
       - name: Saved filter export test

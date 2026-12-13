@@ -212,6 +212,7 @@ async function compute() {
   // 적립식: 매달 말 수익 반영 후 dca만큼 추가 → 평가액(만원)
   for (const se of series) { const m = [cap]; for (let i = 1; i < se.eq.length; i++) m.push(m[i - 1] * se.eq[i] / se.eq[i - 1] + dca); se.money = m; }
   const invested = Array.from({ length: series[0].eq.length }, (_, i) => cap + dca * i);
+  const activeStrategy = cat === 'custom' ? null : strat();
   const executionSnapshot = createExecutionSnapshot({
     createdAt: new Date().toISOString(),
     market: D.market,
@@ -219,13 +220,13 @@ async function compute() {
     dataUpdated: D.updated || null,
     frequency: 'monthly',
     period: { start: [...D.dates[s]], end: [...D.dates[e]] },
-    strategy: { id: strat()?.id || cat, name: me.name, category: cat, parameters: cat === 'factor' && strat()?.custom ? multiCfg() : (vals[strat()?.id] || {}) },
+    strategy: { id: activeStrategy?.id || cat, name: me.name, category: cat, parameters: activeStrategy?.custom ? multiCfg() : (vals[activeStrategy?.id] || {}) },
     universe: { label: univLabel(), marketPolicy: univKey(), companySelection: companySelection() },
     filters: vals.flt || {},
     rebalanceMonths: me.reb,
     transactionCost: fee,
     benchmark: bm,
-    candidateScope: cat === 'factor' && strat()?.custom ? 'full-filter-pass-at-each-rebalance' : 'not-captured-for-this-strategy',
+    candidateScope: activeStrategy?.custom ? 'full-filter-pass-at-each-rebalance' : 'not-captured-for-this-strategy',
     rebalanceSnapshots: runAudit
   });
   try { localStorage.setItem('qlab-last-run-snapshot', JSON.stringify(executionSnapshot)); } catch { /* Snapshot persistence must not block simulation. */ }

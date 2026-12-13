@@ -1,6 +1,6 @@
 import { D, loadData, ensureFields } from './data.js';
 import { run, stats } from './engine.js';
-import { createExecutionSnapshot } from './run-snapshot.js';
+import { createExecutionSnapshot, serializeExecutionSnapshot } from './run-snapshot.js';
 import { STRATEGIES as ST, customStrategy, SECTORS } from './strategies.js';
 import { FACTORS, SCORE_FIELDS, factorScores, rankAt, composite, peg, graham, trend, pegy, acqMult, high52, grahamDef, buffett, FILTERS } from './scores.js';
 // ChatGPT: 저장한 필터의 저장소 접근을 별도 모듈로 관리합니다.
@@ -230,6 +230,8 @@ async function compute() {
   });
   try { localStorage.setItem('qlab-last-run-snapshot', JSON.stringify(executionSnapshot)); } catch { /* Snapshot persistence must not block simulation. */ }
   last = { s, e, cap, dca, invested, series, executionSnapshot };
+  $('export-snapshot').disabled = false;
+  $('snapshot-status').textContent = '최근 실행의 설정과 후보 스냅샷을 JSON으로 내보낼 수 있어요.';
   draw(); drawDD(); table(); heat(series[0].eq, s); holdings(r0.last, e); trades(tlog);
   robust(me, s, e, fee, bm, series[0].eq, series.at(-1).eq);
   $('head').textContent = me.name;
@@ -566,6 +568,32 @@ function heat(eq, s) {
     Object.keys(m).map(y => { const yr = Object.values(m[y]).reduce((a, r) => a * (1 + r), 1) - 1; return `<tr><th>${y}</th>${Array.from({ length: 12 }, (_, i) => cell(m[y][i + 1])).join('')}${cell(yr, ' class="y"')}</tr>`; }).join('') + '</tbody>';
 }
 
+function exportExecutionSnapshot() {
+  if (!last?.executionSnapshot) {
+    $('snapshot-status').textContent = '먼저 백테스트를 실행해 주세요.';
+    return;
+  }
+  try {
+    const snapshot = last.executionSnapshot;
+    const json = serializeExecutionSnapshot(snapshot);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safe = String(snapshot.strategy?.id || 'strategy').replace(/[^a-z0-9_-]/gi, '_').slice(0, 40);
+    const stamp = String(snapshot.createdAt || new Date().toISOString()).replace(/[:.]/g, '-');
+    link.href = url;
+    link.download = `execution-snapshot-${snapshot.market}-${safe}-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    $('snapshot-status').textContent = '실행 스냅샷 JSON을 저장했어요. 후보 범위와 데이터 기준일을 함께 확인해 주세요.';
+  } catch (error) {
+    console.error('실행 스냅샷 내보내기 실패', error);
+    $('snapshot-status').textContent = '스냅샷 내보내기에 실패했어요.';
+  }
+}
+
 function bind() {
   let tm; const later = () => { clearTimeout(tm); tm = setTimeout(compute, 120); };
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; renderCtl(); compute(); };
@@ -595,6 +623,7 @@ function bind() {
     const c = e.target.closest('[data-bc]'); if (c) { boardCols = c.dataset.bc; board(); return; }
     if (e.target.id === 'boardmore') { boardMore += 50; board(); }
   };
+  $('export-snapshot').onclick = exportExecutionSnapshot;
   $('pin').onclick = () => { if (pins.length >= 3) pins.shift(); pins.push(build()); compute(); };
   $('legend').onclick = e => { const b = e.target.closest('[data-un]'); if (b) { pins.splice(+b.dataset.un, 1); compute(); } };
   $('reset').onclick = () => { pins = []; vals = {}; cat = D.market === 'kr' ? 'factor' : 'alloc'; cur = { alloc: 'gem', factor: 'vm', tech: 'sma' }; setupYears(); $('feeu').value = 'pct'; $('fee').value = .1; feeLabels(); renderCtl(); compute(); };

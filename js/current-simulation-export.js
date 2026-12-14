@@ -19,5 +19,5 @@ export function currentSimulationCsv(history) {
     if (!Number.isFinite(fees) || fees < 0) throw new TypeError('invalid fees');
     return [row.month, row.value, row.return ?? '', row.cash, fees];
   })];
-  return '\\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n') + '\\r\\n';
+  return '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }

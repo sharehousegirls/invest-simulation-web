@@ -108,6 +108,49 @@ export function serializeCurrentSimulation(state) {
 }
 export function parseCurrentSimulation(serialized) {
   const value = JSON.parse(serialized);
-  if (value?.schemaVersion !== 1 || value.frequency !== 'monthly' || !Array.isArray(value.history)) throw new TypeError('invalid current simulation snapshot');
+  const isRecord = item => item !== null && typeof item === 'object' && !Array.isArray(item);
+  const nonNegative = number => Number.isFinite(number) && number >= 0;
+  const positive = number => Number.isFinite(number) && number > 0;
+  if (!isRecord(value) || value.schemaVersion !== 1 || value.frequency !== 'monthly' || value.status !== 'active') {
+    throw new TypeError('invalid current simulation snapshot metadata');
+  }
+  if (typeof value.id !== 'string' || !value.id || typeof value.name !== 'string' || !value.name ||
+      !validMonth(value.startMonth) || !validMonth(value.currentMonth) ||
+      !positive(value.initialCapital) || !nonNegative(value.cash) ||
+      !positive(value.currentValue) || !Number.isFinite(value.feeRate) || value.feeRate < 0 || value.feeRate >= 1) {
+    throw new TypeError('invalid current simulation snapshot values');
+  }
+  if (!isRecord(value.targetWeights) || !Object.keys(value.targetWeights).length || !isRecord(value.positions) ||
+      !Array.isArray(value.history) || !value.history.length) {
+    throw new TypeError('invalid current simulation snapshot collections');
+  }
+  const weights = Object.entries(value.targetWeights);
+  if (weights.some(([ticker, weight]) => !ticker.trim() || !nonNegative(weight))) {
+    throw new TypeError('invalid target weights in snapshot');
+  }
+  if (weights.reduce((sum, [, weight]) => sum + weight, 0) > 1.0000001) {
+    throw new RangeError('snapshot target weights exceed 100%');
+  }
+  for (const [ticker, position] of Object.entries(value.positions)) {
+    if (!Object.hasOwn(value.targetWeights, ticker) || !isRecord(position) ||
+        !positive(position.shares) || !positive(position.lastPrice) ||
+        !nonNegative(position.weight) || position.weight !== value.targetWeights[ticker]) {
+      throw new TypeError('invalid position in snapshot: ' + ticker);
+    }
+  }
+  let expectedMonth = value.startMonth;
+  for (let index = 0; index < value.history.length; index += 1) {
+    const row = value.history[index];
+    if (!isRecord(row) || row.month !== expectedMonth || !positive(row.value) ||
+        !nonNegative(row.cash) || !nonNegative(row.fees) ||
+        !(row.return === null || (Number.isFinite(row.return) && row.return > -1))) {
+      throw new TypeError('invalid or non-sequential history row at index ' + index);
+    }
+    expectedMonth = nextMonth(expectedMonth);
+  }
+  const finalRow = value.history.at(-1);
+  if (finalRow.month !== value.currentMonth || finalRow.value !== value.currentValue || finalRow.cash !== value.cash) {
+    throw new TypeError('snapshot summary does not match final history row');
+  }
   return freeze(value);
 }

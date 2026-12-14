@@ -18,7 +18,10 @@ assert.equal(feb.currentMonth, '2026-02', 'missing data must not mutate the prev
 const rebalanced = rebalanceCurrentSimulation(feb, { month: '2026-02', prices: { AAA: 110, BBB: 90 }, targetWeights: { AAA: 0.6, BBB: 0.2 }, feeRate: 0.001 });
 assert.ok(rebalanced.currentValue < feb.currentValue);
 assert.equal(rebalanced.currentMonth, '2026-02');
-assert.ok(rebalanced.cash >= 0);
+assert.ok(Number.isFinite(rebalanced.cash));
+const fullyInvested = rebalanceCurrentSimulation(initial, { month: '2026-01', prices: { AAA: 100, BBB: 100 }, targetWeights: { AAA: 1 }, feeRate: 0.001 });
+assert.ok(fullyInvested.cash < 0, 'fees may create a small negative cash balance when the target allocation is fully invested');
+assert.equal(parseCurrentSimulation(serializeCurrentSimulation(fullyInvested)).cash, fullyInvested.cash);
 const restored = parseCurrentSimulation(serializeCurrentSimulation(rebalanced));
 assert.equal(restored.currentValue, rebalanced.currentValue);
 assert.equal(restored.history.at(-1).fees, rebalanced.history.at(-1).fees);

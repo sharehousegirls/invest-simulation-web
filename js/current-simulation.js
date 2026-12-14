@@ -117,7 +117,7 @@ export function parseCurrentSimulation(serialized) {
   if (typeof value.id !== 'string' || !value.id || typeof value.name !== 'string' || !value.name ||
       !validMonth(value.startMonth) || !validMonth(value.currentMonth) ||
       !positive(value.initialCapital) || !nonNegative(value.cash) ||
-      !positive(value.currentValue) || !Number.isFinite(value.feeRate) || value.feeRate < 0 || value.feeRate >= 1) {
+      !positive(value.currentValue) || !Number.isFinite(value.cash) || !Number.isFinite(value.feeRate) || value.feeRate < 0 || value.feeRate >= 1) {
     throw new TypeError('invalid current simulation snapshot values');
   }
   if (!isRecord(value.targetWeights) || !Object.keys(value.targetWeights).length || !isRecord(value.positions) ||
@@ -142,7 +142,7 @@ export function parseCurrentSimulation(serialized) {
   for (let index = 0; index < value.history.length; index += 1) {
     const row = value.history[index];
     if (!isRecord(row) || row.month !== expectedMonth || !positive(row.value) ||
-        !nonNegative(row.cash) || !nonNegative(row.fees) ||
+        !Number.isFinite(row.cash) || !nonNegative(row.fees) ||
         !(row.return === null || (Number.isFinite(row.return) && row.return > -1))) {
       throw new TypeError('invalid or non-sequential history row at index ' + index);
     }

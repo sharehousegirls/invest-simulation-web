@@ -107,3 +107,12 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 이 감사는 현재 로드된 데이터셋 내 제외 근거이며 point-in-time 유니버스·공시 데이터의 확보를 의미하지 않는다.
 - 기존 저장 키와 기존 스냅샷 필드는 유지하고 `excludedCandidates`를 추가한다.
 - CI 및 브라우저 검증 결과는 PR에서 확인 후 기록한다.
+
+
+## Current Strategy Simulation — 기반 원장 구현 (2026-12-14)
+- 브랜치: `chatgpt/current-simulation-ledger`
+- 구현: `js/current-simulation.js`에 월간 forward-only 가상 포트폴리오 원장 추가. 초기 자본·티커별 목표 비중·현금 잔액·보유 수량·월별 평가액/수익률·수수료를 버전형 스냅샷으로 기록.
+- 월별 다음 달 데이터만 순차 반영하며 가격 결측 시 상태를 변경하지 않고 해당 티커를 명시한 오류를 반환한다. 스냅샷 불변성과 JSON 복원을 지원.
+- 재조정은 명시적 가격과 목표 비중이 주어졌을 때만 수행하며 거래대금 기준 비용을 반영.
+- 테스트: `tests/current-simulation.mjs`; npm test 및 GitHub Actions에 등록.
+- 범위 한계: 이번 PR은 전략 함수와 연결된 UI/자동 월별 스케줄러가 아니라 가상 포트폴리오 원장 엔진이다. 데이터 제공·실행 시점 확보 및 화면 통합은 후속 작업.

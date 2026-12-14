@@ -52,6 +52,8 @@ jobs:
         run: node tests/run-snapshot.mjs
       - name: Candidate exclusion audit regression test
         run: node tests/candidate-exclusion-audit.mjs
+      - name: Current simulation ledger regression test
+        run: node tests/current-simulation.mjs
       - name: App JavaScript syntax check
         run: node --check js/app.js
 

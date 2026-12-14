@@ -1,4 +1,5 @@
 import { createCurrentSimulation, advanceCurrentSimulation, serializeCurrentSimulation, parseCurrentSimulation } from './current-simulation.js';
+import { currentSimulationCsv } from './current-simulation-export.js';
 
 const $ = id => document.getElementById(id);
 let state = null;
@@ -9,7 +10,15 @@ function render() {
   $('value').textContent = state ? money(state.currentValue) : '—';
   $('cash').textContent = state ? money(state.cash) : '—';
   $('return').textContent = state && state.history.length > 1 ? ((state.currentValue/state.initialCapital-1)*100).toFixed(2)+'%' : '—';
-  $('history').innerHTML = state ? state.history.map(row => `<tr><td>${row.month}</td><td>${money(row.value)}</td><td>${row.return == null ? '—' : (row.return*100).toFixed(2)+'%'}</td><td>${money(row.cash)}</td><td>${money(row.fees || 0)}</td></tr>`).join('') : '';
+  const body = $('history');
+  body.replaceChildren();
+  if (state) for (const row of state.history) {
+    const tr = document.createElement('tr');
+    for (const value of [row.month, money(row.value), row.return == null ? '—' : (row.return*100).toFixed(2)+'%', money(row.cash), money(row.fees || 0)]) {
+      const td = document.createElement('td'); td.textContent = value; tr.append(td);
+    }
+    body.append(tr);
+  }
   $('advance').disabled = !state;
   $('export').disabled = !state;
   $('csv').disabled = !state;
@@ -31,6 +40,6 @@ $('advance').addEventListener('click', () => {
   } catch(e) { $('message').textContent=e.message + (e.tickers ? ' · 누락: '+e.tickers.join(', ') : ''); }
 });
 $('export').addEventListener('click',()=>{ if(state) download('current-simulation-'+state.id+'.json',serializeCurrentSimulation(state),'application/json'); });
-$('csv').addEventListener('click',()=>{ if(state){const rows=[['month','value','return','cash','fees'],...state.history.map(x=>[x.month,x.value,x.return ?? '',x.cash,x.fees || 0])];download('current-simulation-'+state.id+'.csv',rows.map(r=>r.join(',')).join('\n'),'text/csv;charset=utf-8');} });
+$('csv').addEventListener('click',()=>{ try { if(state) download('current-simulation-'+state.id+'.csv',currentSimulationCsv(state.history),'text/csv;charset=utf-8'); } catch(e) { $('message').textContent='CSV 내보내기 실패: '+e.message; } });
 $('restore').addEventListener('click',()=>{try{state=parseCurrentSimulation($('snapshot').value);$('message').textContent='스냅샷을 복원했습니다.';render();}catch(e){$('message').textContent='복원 실패: '+e.message;}});
 render();

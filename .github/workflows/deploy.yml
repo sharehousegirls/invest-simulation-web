@@ -86,7 +86,7 @@ jobs:
           cp companies.html current-simulation.html _site/
           mkdir -p _site/data
           for m in us kr; do if [ -d data/$m ]; then cp -r data/$m _site/data/; fi; done
-          V="\${GITHUB_SHA::7}"
+          V="${GITHUB_SHA::7}"
           sed -i "s#css/app.css#css/app.css?v=$V#" _site/index.html
           sed -i "s#css/app.css#css/app.css?v=$V#; s#css/companies.css#css/companies.css?v=$V#; s#js/companies.js#js/companies.js?v=$V#" _site/companies.html
           sed -i "s#js/app.js#js/app.js?v=$V#" _site/index.html

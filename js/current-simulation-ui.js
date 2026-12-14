@@ -1,4 +1,4 @@
-import { createCurrentSimulation, advanceCurrentSimulation, serializeCurrentSimulation, parseCurrentSimulation } from './js/current-simulation.js';
+import { createCurrentSimulation, advanceCurrentSimulation, serializeCurrentSimulation, parseCurrentSimulation } from './current-simulation.js';
 
 const $ = id => document.getElementById(id);
 let state = null;

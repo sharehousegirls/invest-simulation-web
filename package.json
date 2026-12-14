@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/smoke.mjs && node tests/filter-storage.mjs && node tests/filter-export.mjs && node tests/company-logic.mjs && python3 tests/test_fetch.py && node tests/run-snapshot.mjs && node tests/candidate-exclusion-audit.mjs && node tests/current-simulation.mjs && node --check js/current-simulation-ui.js"
+    "test": "node tests/smoke.mjs && node tests/filter-storage.mjs && node tests/filter-export.mjs && node tests/company-logic.mjs && python3 tests/test_fetch.py && node tests/run-snapshot.mjs && node tests/candidate-exclusion-audit.mjs && node tests/current-simulation.mjs && node tests/current-simulation-export.mjs && node --check js/current-simulation-ui.js"
   }
 }

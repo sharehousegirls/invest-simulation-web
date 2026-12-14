@@ -116,7 +116,7 @@ export function parseCurrentSimulation(serialized) {
   }
   if (typeof value.id !== 'string' || !value.id || typeof value.name !== 'string' || !value.name ||
       !validMonth(value.startMonth) || !validMonth(value.currentMonth) ||
-      !positive(value.initialCapital) || !nonNegative(value.cash) ||
+      !positive(value.initialCapital) ||
       !positive(value.currentValue) || !Number.isFinite(value.cash) || !Number.isFinite(value.feeRate) || value.feeRate < 0 || value.feeRate >= 1) {
     throw new TypeError('invalid current simulation snapshot values');
   }

@@ -128,3 +128,4 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - PR: #31 — https://github.com/sharehousegirls/invest-simulation-web/pull/31
 - 최신 head SHA: `116b5c456edc0976423fd64fdf1b572c41e2039e`
 - PR #31에서 CI 실행 기록이 아직 생성되지 않아 검증 BLOCKED. 병합 조건 미충족으로 미병합. Actions 실행 결과와 브라우저 검증은 후속 확인 후 기록한다.
+\n\n## Current Simulation 스냅샷 구조 검증 강화 (2026-12-15)\n- 기준 main SHA: cfb2be8c713b4d946f6b4808645fca4b4be7603d\n- 기능 브랜치: chatgpt/current-simulation-snapshot-validation\n- 목적: 브라우저 저장/JSON에서 복원하는 스냅샷의 메타데이터, 현금·평가액·수수료, 목표 비중, 보유 수량, 월별 이력 연속성 및 최종 요약 일치 여부를 검증한다.\n- 잘못된 값은 자동 보정하거나 0으로 치환하지 않고 복원을 거부한다.\n- 테스트: 음수 보유 수량, 월별 이력 누락, 최종 평가액 불일치 케이스 추가.\n- 범위 한계: point-in-time 데이터, 자동 가격 공급, 전략 엔진 연동은 구현하지 않는다.\n- PR/CI/배포 결과는 검증 후 기록한다.\n- 다음 우선순위: 전략 엔진 결과를 Current Simulation 초기 목표 비중으로 전달하는 인터페이스와 데이터 출처 메타데이터.\n

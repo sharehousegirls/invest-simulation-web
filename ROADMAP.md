@@ -116,3 +116,13 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 재조정은 명시적 가격과 목표 비중이 주어졌을 때만 수행하며 거래대금 기준 비용을 반영.
 - 테스트: `tests/current-simulation.mjs`; npm test 및 GitHub Actions에 등록.
 - 범위 한계: 이번 PR은 전략 함수와 연결된 UI/자동 월별 스케줄러가 아니라 가상 포트폴리오 원장 엔진이다. 데이터 제공·실행 시점 확보 및 화면 통합은 후속 작업.
+
+
+## Current Strategy Simulation — 사용자 화면 초안 (2026-12-14)
+- 브랜치: `chatgpt/current-simulation-ui`
+- 페이지: `current-simulation.html`; 컨트롤러: `js/current-simulation-ui.js`
+- 원장 엔진을 이용해 초기 자본·월간 가격·목표 비중을 입력하고 월별 상태를 전진 기록하는 화면을 추가한다.
+- JSON 스냅샷 복원/저장 및 성과 CSV 내보내기를 제공한다.
+- 데이터는 사용자가 직접 입력한다. 자동 시세 수집·자동 월별 실행·전략 함수 연결은 포함하지 않으며, 출처와 기준일 검증은 사용자 책임임을 화면에 표시한다.
+- UI 컨트롤러 구문 검사를 npm test 및 Actions에 포함하고, Pages 배포 산출물에 새 페이지를 포함한다.
+- PR: 생성 예정. 병합 SHA 및 배포 결과는 CI 성공과 병합 후 기록한다.

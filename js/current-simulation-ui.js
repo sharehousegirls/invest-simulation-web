@@ -12,6 +12,7 @@ function render() {
   $('history').innerHTML = state ? state.history.map(row => `<tr><td>${row.month}</td><td>${money(row.value)}</td><td>${row.return == null ? '—' : (row.return*100).toFixed(2)+'%'}</td><td>${money(row.cash)}</td><td>${money(row.fees || 0)}</td></tr>`).join('') : '';
   $('advance').disabled = !state;
   $('export').disabled = !state;
+  $('csv').disabled = !state;
 }
 function download(name, content, type) {
   const url=URL.createObjectURL(new Blob([content],{type})), a=document.createElement('a');

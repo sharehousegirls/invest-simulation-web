@@ -58,6 +58,8 @@ jobs:
         run: node tests/current-simulation.mjs
       - name: Current simulation CSV export regression test
         run: node tests/current-simulation-export.mjs
+      - name: Current simulation local persistence regression test
+        run: node tests/current-simulation-storage.mjs
       - name: App JavaScript syntax check
         run: node --check js/app.js
 
@@ -91,7 +93,7 @@ jobs:
           sed -i "s#css/app.css#css/app.css?v=$V#; s#css/companies.css#css/companies.css?v=$V#; s#js/companies.js#js/companies.js?v=$V#" _site/companies.html
           sed -i "s#js/app.js#js/app.js?v=$V#" _site/index.html
           sed -i "s#js/current-simulation-ui.js#js/current-simulation-ui.js?v=$V#" _site/current-simulation.html
-          sed -i -E "s#from './([a-z0-9-]+)\.js'#from './\1.js?v=$V'#g" _site/js/*.js
+          sed -i -E "s#from './([a-z0-9-]+)\\.js'#from './\\1.js?v=$V'#g" _site/js/*.js
           grep -c "?v=$V" _site/index.html _site/companies.html _site/current-simulation.html _site/js/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

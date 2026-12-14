@@ -7,7 +7,7 @@ const freeze = value => {
   }
   return value;
 };
-const validMonth = value => typeof value === 'string' && /^\\d{4}-(0[1-9]|1[0-2])$/.test(value);
+const validMonth = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 const nextMonth = month => {
   const [y, m] = month.split('-').map(Number);
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;

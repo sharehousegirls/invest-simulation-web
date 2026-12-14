@@ -125,4 +125,6 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - JSON 스냅샷 복원/저장 및 성과 CSV 내보내기를 제공한다.
 - 데이터는 사용자가 직접 입력한다. 자동 시세 수집·자동 월별 실행·전략 함수 연결은 포함하지 않으며, 출처와 기준일 검증은 사용자 책임임을 화면에 표시한다.
 - UI 컨트롤러 구문 검사를 npm test 및 Actions에 포함하고, Pages 배포 산출물에 새 페이지를 포함한다.
-- PR: 생성 예정. 병합 SHA 및 배포 결과는 CI 성공과 병합 후 기록한다.
+- PR: #31 — https://github.com/sharehousegirls/invest-simulation-web/pull/31
+- 최신 head SHA: `4457a9ac0d86bfe08f9cef7f3c6a8e88b2580430`
+- CI 실행 및 병합 결과 확인 대기. 병합 SHA와 Pages 배포 결과는 실제 완료 후 기록한다.

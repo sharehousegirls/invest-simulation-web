@@ -26,10 +26,10 @@ $068940.KQ: possibly delisted; no timezone found
 
 1 Failed download:
 ['068940.KQ']: possibly delisted; no timezone found
-$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
+$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-14)
 
 1 Failed download:
-['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
+['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-14)
   retry 1: ['121800.KQ', '377460.KQ', '066410.KQ', '217480.KQ', '068940.KQ', '043220.KQ']
 $121800.KQ: possibly delisted; no timezone found
 
@@ -51,10 +51,10 @@ $068940.KQ: possibly delisted; no timezone found
 
 1 Failed download:
 ['068940.KQ']: possibly delisted; no timezone found
-$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
+$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-14)
 
 1 Failed download:
-['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
+['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-14)
   retry 2: ['121800.KQ', '377460.KQ', '066410.KQ', '217480.KQ', '068940.KQ', '043220.KQ']
 $121800.KQ: possibly delisted; no timezone found
 
@@ -76,10 +76,10 @@ $068940.KQ: possibly delisted; no timezone found
 
 1 Failed download:
 ['068940.KQ']: possibly delisted; no timezone found
-$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
+$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-14)
 
 1 Failed download:
-['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
+['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-14)
   retry 3: ['121800.KQ', '377460.KQ', '066410.KQ', '217480.KQ', '068940.KQ', '043220.KQ']
 $121800.KQ: possibly delisted; no timezone found
 
@@ -101,14 +101,14 @@ $068940.KQ: possibly delisted; no timezone found
 
 1 Failed download:
 ['068940.KQ']: possibly delisted; no timezone found
-$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
+$043220.KQ: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-14)
 
 1 Failed download:
-['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-13)
+['043220.KQ']: possibly delisted; no price data found  (1d 2006-11-01 -> 2026-12-14)
   no price data: 121800.KQ
   no price data: 377460.KQ
   no price data: 066410.KQ
   no price data: 217480.KQ
   no price data: 068940.KQ
   no price data: 043220.KQ
-result: cancelled at 2026-12-13T13:39:41Z
+result: cancelled at 2026-12-14T13:59:02Z

@@ -84,7 +84,10 @@ export function stats(eq, s) {
   for (let i = 1; i <= n; i++) rs.push(eq[i] / eq[i - 1] - 1);
   const mu = rs.reduce((a, b) => a + b, 0) / n;
   const sd = Math.sqrt(rs.reduce((a, b) => a + (b - mu) ** 2, 0) / Math.max(1, n - 1)) * Math.sqrt(12);
-  const cashReturns = D.R?.[D.CASH];
+  const riskFreeConfig = D.meta?.risk_free_return;
+  const riskFreeTicker = riskFreeConfig?.ticker;
+  const riskFreeDeclared = riskFreeConfig?.status === 'available' && riskFreeConfig?.frequency === 'monthly' && typeof riskFreeConfig?.source === 'string' && riskFreeConfig.source.trim().length > 0 && typeof riskFreeTicker === 'string' && riskFreeTicker.length > 0;
+  const cashReturns = riskFreeDeclared ? D.R?.[riskFreeTicker] : null;
   const missingRiskFreeMonths = [];
   let rfSum = 0;
   for (let i = 1; i <= n; i++) {
@@ -92,15 +95,16 @@ export function stats(eq, s) {
     if (!Number.isFinite(value) || value < -1) missingRiskFreeMonths.push(s + i);
     else rfSum += value;
   }
-  const riskFreeAvailable = missingRiskFreeMonths.length === 0;
+  const riskFreeAvailable = riskFreeDeclared && missingRiskFreeMonths.length === 0;
   const rf = riskFreeAvailable ? rfSum / n : null;
+  const riskFreeReason = !riskFreeDeclared ? 'No documented monthly risk-free return series is configured for this market.' : (riskFreeAvailable ? null : 'The configured monthly risk-free return series has missing or invalid observations.');
   let pk = 1, dd = 0;
   for (const v of eq) { pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); }
   const yr = {};
   for (let i = 1; i <= n; i++) { const y = D.dates[s + i][0]; yr[y] = (yr[y] || 1) * (1 + rs[i - 1]); }
   const ye = Object.entries(yr).map(([y, x]) => [+y, x - 1]);
   const bestE = ye.reduce((a, b) => (b[1] > a[1] ? b : a)), worstE = ye.reduce((a, b) => (b[1] < a[1] ? b : a));
-  return { cagr: eq[n] ** (12 / n) - 1, vol: sd, rf, riskFreeAvailable, missingRiskFreeMonths, sharpe: riskFreeAvailable ? (sd ? (mu - rf) * 12 / sd : 0) : null, mdd: dd, fin: eq[n],
+  return { cagr: eq[n] ** (12 / n) - 1, vol: sd, rf, riskFreeAvailable, riskFreeSource: riskFreeDeclared ? riskFreeConfig.source : null, riskFreeReason, missingRiskFreeMonths, sharpe: riskFreeAvailable ? (sd ? (mu - rf) * 12 / sd : 0) : null, mdd: dd, fin: eq[n],
     bestY: bestE[1], bestYr: bestE[0], worstY: worstE[1], worstYr: worstE[0] };
 }
 

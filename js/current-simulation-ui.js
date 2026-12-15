@@ -11,7 +11,7 @@ function persist() {
   catch { $('message').textContent += ' (브라우저 자동 저장은 실패했습니다. JSON 스냅샷을 별도로 저장해 주세요.)'; }
 }
 function render() {
-  $('status').textContent = state ? state.currentMonth + ' 기준 · ' + (state.status === 'active' ? '진행 중' : state.status) : '아직 실행을 시작하지 않았습니다.';
+  $('status').textContent = state ? state.currentMonth + ' 기준 · ' + (state.status === 'active' ? '진행 중' : state.status) + (state.dataContext ? ' · ' + state.dataContext.market.toUpperCase() + ' · ' + state.dataContext.source + ' · 가격 기준 ' + state.dataContext.priceMonth + (state.dataContext.dataUpdated ? ' · 갱신 ' + state.dataContext.dataUpdated : ' · 갱신일 미제공') : '') : '아직 실행을 시작하지 않았습니다.';
   $('value').textContent = state ? money(state.currentValue) : '—';
   $('cash').textContent = state ? money(state.cash) : '—';
   $('return').textContent = state && state.history.length > 1 ? ((state.currentValue/state.initialCapital-1)*100).toFixed(2)+'%' : '—';
@@ -50,6 +50,7 @@ $('load-strategy-handoff').addEventListener('click', () => {
 \n$('start').addEventListener('click', () => {
   try {
     state=createCurrentSimulation({id:'paper-'+Date.now(),name:$('name').value || '내 가상 전략',startMonth:$('startMonth').value,initialCapital:Number($('capital').value),feeRate:Number($('fee').value)/100,targetWeights:json('weights'),initialPrices:json('initialPrices'),dataContext:window.currentSimulationDataContext || null});
+    window.currentSimulationDataContext = null;
     $('message').textContent='가상 포트폴리오를 시작했습니다. 실제 거래는 발생하지 않습니다.'; persist(); render();
   } catch(e) { $('message').textContent=e.message; }
 });

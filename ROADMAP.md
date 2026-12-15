@@ -180,3 +180,17 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - npm test 및 `.github/workflows/deploy.yml` PR CI에 신규 회귀 테스트를 등록한다.
 - PR/CI/병합/배포 상태는 검증 후 갱신한다. 이 기능은 이상 가격을 자동 정정하지 않고 검토 대상으로 표시한다.
 - 다음 우선순위: 현금/무위험 수익률 결측을 실제 0%와 구분하고 샤프지수 계산에서 데이터 부족을 표시한다.
+
+
+## 현금·무위험 수익률 결측과 샤프지수 검증 (2026-12-15)
+- 기준 main SHA: 180409f1250a981736b7f49893efba8a272d85bd
+- 기능 브랜치: `chatgpt/sharpe-risk-free-data-completeness`
+- 범위: `js/engine.js`의 `stats()`에서 현금/무위험 수익률 배열이 없거나 특정 월 값이 결측·비유한·-100% 미만이면 0으로 대체하지 않고 샤프지수를 `null`로 반환한다.
+- 모든 월의 무위험 수익률이 유효할 때만 평균 월간 무위험 수익률로 샤프지수를 계산하고, 결측 월 인덱스를 `missingRiskFreeMonths`로 제공한다.
+- 성과표는 샤프지수 데이터가 불완전하면 '데이터 부족'으로 표시하고, 결측 값을 0으로 간주해 우수 전략 강조/정렬하지 않는다.
+- 회귀 테스트: 실제 0% 무위험 수익률, 유효한 양수 수익률, 일부 월 결측, -100% 미만 무효 수익률을 검증한다.
+- 변경 파일: `js/engine.js`, `js/app.js`, `tests/backtest-missing-return.mjs`, `ROADMAP.md`.
+- 테스트: GitHub Actions 최신 PR head 기준 전체 테스트·Chromium 회귀를 수행한다. 로컬 실행은 NOT RUN.
+- PR/CI/병합/배포 SHA와 결과는 확인 후 이 항목에 추가한다.
+- 이전 PR #38 main push Workflow #133 (run ID 49535818623): test 및 deploy job 모두 SUCCESS, `actions/deploy-pages@v4` 완료.
+- 다음 우선순위: 한국 현금 자산 수익률의 데이터 정의 및 실제 출처/기준일 확인, 미국·한국 가격/재무 데이터 메타데이터와 point-in-time 한계 점검.

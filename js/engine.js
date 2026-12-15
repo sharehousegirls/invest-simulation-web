@@ -57,10 +57,20 @@ export function run(wf, s, e, reb, fee, log = null) {
       w = { ...nw };
     }
     let r = 0;
-    for (const k in w) r += w[k] * (D.R[k][t + 1] || 0);
+    const nextIndex = t + 1;
+    const nextDate = D.dates?.[nextIndex];
+    for (const k in w) {
+      const series = D.R?.[k];
+      const assetReturn = series?.[nextIndex];
+      if (!Number.isFinite(assetReturn) || assetReturn < -1) {
+        const month = Array.isArray(nextDate) ? `${nextDate[0]}-${String(nextDate[1]).padStart(2, '0')}` : `index ${nextIndex}`;
+        throw new RangeError(`Historical backtest cannot calculate ${k} at ${month}: monthly return is missing or invalid`);
+      }
+      r += w[k] * assetReturn;
+    }
     v *= (1 + r) * (1 - c);
     eq.push(v);
-    if (r > -1) for (const k in w) w[k] = w[k] * (1 + (D.R[k][t + 1] || 0)) / (1 + r);
+    if (r > -1) for (const k in w) w[k] = w[k] * (1 + D.R[k][nextIndex]) / (1 + r);
   }
   return { eq, last: w };
 }

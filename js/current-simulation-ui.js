@@ -47,7 +47,8 @@ $('load-strategy-handoff').addEventListener('click', () => {
       '. 가격은 해당 월말 기준이며 다음 달부터 수동으로 진행합니다.';
   } catch (error) { $('message').textContent = '전략 불러오기 실패: ' + error.message; }
 });
-\n$('start').addEventListener('click', () => {
+
+$('start').addEventListener('click', () => {
   try {
     state=createCurrentSimulation({id:'paper-'+Date.now(),name:$('name').value || '내 가상 전략',startMonth:$('startMonth').value,initialCapital:Number($('capital').value),feeRate:Number($('fee').value)/100,targetWeights:json('weights'),initialPrices:json('initialPrices'),dataContext:window.currentSimulationDataContext || null});
     window.currentSimulationDataContext = null;

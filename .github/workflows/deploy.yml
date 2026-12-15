@@ -73,6 +73,8 @@ jobs:
         run: node tests/current-simulation-handoff.mjs
       - name: Historical backtest missing-return regression test
         run: node tests/backtest-missing-return.mjs
+      - name: Source price anomaly audit regression test
+        run: node tests/data-quality-anomalies.mjs
       - name: App JavaScript syntax check
         run: node --check js/app.js
 

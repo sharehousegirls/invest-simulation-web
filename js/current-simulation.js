@@ -154,7 +154,7 @@ export function parseCurrentSimulation(serialized) {
     if (!context || typeof context !== 'object' || !['us', 'kr'].includes(context.market) ||
         typeof context.source !== 'string' || !context.source ||
         !validMonth(context.priceMonth) || context.priceMonth !== value.startMonth ||
-        !(context.dataUpdated === null || (typeof context.dataUpdated === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(context.dataUpdated)))) {
+        !(context.dataUpdated === null || (typeof context.dataUpdated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(context.dataUpdated)))) {
       throw new TypeError('invalid data context in snapshot');
     }
   }

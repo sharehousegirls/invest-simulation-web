@@ -14,7 +14,7 @@ const nextMonth = month => {
 };
 const finitePositive = value => Number.isFinite(value) && value > 0;
 
-export function createCurrentSimulation({ id, name, startMonth, initialCapital, targetWeights, initialPrices, feeRate = 0 }) {
+export function createCurrentSimulation({ id, name, startMonth, initialCapital, targetWeights, initialPrices, feeRate = 0, dataContext = null }) {
   if (!id || !name || !validMonth(startMonth)) throw new TypeError('id, name and YYYY-MM startMonth are required');
   if (!finitePositive(initialCapital)) throw new RangeError('initialCapital must be positive');
   if (!Number.isFinite(feeRate) || feeRate < 0 || feeRate >= 1) throw new RangeError('feeRate must be in [0, 1)');
@@ -38,7 +38,8 @@ export function createCurrentSimulation({ id, name, startMonth, initialCapital, 
     initialCapital, feeRate, targetWeights: clone(targetWeights), positions,
     cash: initialCapital - invested, currentValue: initialCapital,
     history: [{ month: startMonth, value: initialCapital, return: null, cash: initialCapital - invested, fees: 0 }],
-    status: 'active'
+    status: 'active',
+    ...(dataContext ? { dataContext: clone(dataContext) } : {})
   };
   return freeze(state);
 }
@@ -147,6 +148,15 @@ export function parseCurrentSimulation(serialized) {
   if (!isRecord(value.targetWeights) || !Object.keys(value.targetWeights).length || !isRecord(value.positions) ||
       !Array.isArray(value.history) || !value.history.length) {
     throw new TypeError('invalid current simulation snapshot collections');
+  }
+  if (value.dataContext !== undefined) {
+    const context = value.dataContext;
+    if (!context || typeof context !== 'object' || !['us', 'kr'].includes(context.market) ||
+        typeof context.source !== 'string' || !context.source ||
+        !validMonth(context.priceMonth) || context.priceMonth !== value.startMonth ||
+        !(context.dataUpdated === null || (typeof context.dataUpdated === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(context.dataUpdated)))) {
+      throw new TypeError('invalid data context in snapshot');
+    }
   }
   const weights = Object.entries(value.targetWeights);
   if (weights.some(([ticker, weight]) => !ticker.trim() || !nonNegative(weight))) {

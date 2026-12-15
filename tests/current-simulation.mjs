@@ -30,6 +30,15 @@ assert.equal(noFee.currentValue, 10000);
 const repeated = rebalanceCurrentSimulation(fullyInvested, { month: '2026-01', prices: { AAA: 100, BBB: 100 }, targetWeights: { AAA: 1 }, feeRate: 0.001 });
 assert.ok(repeated.cash >= 0, 'repeated rebalancing must preserve non-negative cash');
 assert.ok(Math.abs(repeated.cash) < 1e-8, 'unchanged fully invested weights should not consume another fee reserve');
+const sourced = createCurrentSimulation({
+  id: 'paper-source', name: 'Sourced strategy', startMonth: '2026-11',
+  initialCapital: 10000, targetWeights: { AAA: 1 }, initialPrices: { AAA: 100 },
+  dataContext: { market: 'us', source: 'Yahoo Finance', dataUpdated: '2026-12-14', priceMonth: '2026-11' }
+});
+assert.deepEqual(parseCurrentSimulation(serializeCurrentSimulation(sourced)).dataContext, sourced.dataContext);
+const badContext = JSON.parse(serializeCurrentSimulation(sourced));
+badContext.dataContext.priceMonth = '2026-10';
+assert.throws(() => parseCurrentSimulation(JSON.stringify(badContext)), /invalid data context/);
 const restored = parseCurrentSimulation(serializeCurrentSimulation(rebalanced));
 assert.equal(restored.currentValue, rebalanced.currentValue);
 assert.equal(restored.history.at(-1).fees, rebalanced.history.at(-1).fees);

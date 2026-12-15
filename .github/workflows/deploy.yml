@@ -43,6 +43,8 @@ jobs:
         run: node --check js/companies.js
       - name: Current simulation UI syntax check
         run: node --check js/current-simulation-ui.js
+      - name: Current simulation handoff syntax check
+        run: node --check js/current-simulation-handoff.js
       - name: Install browser test runtime
         run: npm install --no-save --package-lock=false playwright
       - name: Install Chromium
@@ -67,6 +69,8 @@ jobs:
         run: node tests/current-simulation-export.mjs
       - name: Current simulation local persistence regression test
         run: node tests/current-simulation-storage.mjs
+      - name: Current simulation strategy handoff regression test
+        run: node tests/current-simulation-handoff.mjs
       - name: App JavaScript syntax check
         run: node --check js/app.js
 

@@ -6,6 +6,7 @@ import { FACTORS, SCORE_FIELDS, factorScores, rankAt, rankAtWithReasons, composi
 // ChatGPT: 저장한 필터의 저장소 접근을 별도 모듈로 관리합니다.
 import { readSavedFilters, saveNamedFilter, deleteNamedFilter, getNamedFilter, nextSavedFilterName } from './filter-storage.js';
 import { buildSavedFilterCsv } from './filter-export.js';
+import { createCurrentSimulationHandoff, saveCurrentSimulationHandoff } from './current-simulation-handoff.js';
 
 // 점수 조합 전략 설정(기본값)
 const MULTI0 = { w: { value: 1, growth: 1, quality: 1, safety: 1, momentum: 1, dividend: 0 }, min: {}, bySector: false, capPct: '', wt: 'eq', reb: 1 };
@@ -237,8 +238,21 @@ async function compute() {
     allocationSnapshots: allocationAudit
   });
   try { localStorage.setItem('qlab-last-run-snapshot', JSON.stringify(executionSnapshot)); } catch { /* Snapshot persistence must not block simulation. */ }
-  last = { s, e, cap, dca, invested, series, executionSnapshot };
+  let currentHandoff = null;
+  try {
+    const targetWeights = Object.fromEntries(Object.entries(r0.last).filter(([, weight]) => Number.isFinite(weight) && weight > 0));
+    const prices = Object.fromEntries(Object.keys(targetWeights).map(ticker => [ticker, D.P[ticker]?.[e]]));
+    currentHandoff = createCurrentSimulationHandoff({
+      strategyName: me.name, market: D.market,
+      dataSource: D.meta?.price_source || (D.market === 'kr' ? 'Yahoo Finance' : 'Yahoo Finance adjusted monthly close'),
+      dataUpdated: D.updated || null,
+      priceMonth: D.dates[e][0] + '-' + String(D.dates[e][1]).padStart(2, '0'),
+      targetWeights, prices
+    });
+  } catch { currentHandoff = null; }
+  last = { s, e, cap, dca, invested, series, executionSnapshot, currentHandoff };
   $('export-snapshot').disabled = false;
+  $('start-current-simulation').disabled = !currentHandoff;
   $('snapshot-status').textContent = '최근 실행의 설정과 후보 스냅샷을 JSON으로 내보낼 수 있어요.';
   draw(); drawDD(); table(); heat(series[0].eq, s); holdings(r0.last, e); trades(tlog);
   robust(me, s, e, fee, bm, series[0].eq, series.at(-1).eq);
@@ -300,6 +314,16 @@ function drawDD() {
   svg.innerHTML = g;
 }
 const ro2 = new ResizeObserver(drawDD); ro2.observe($('ddsvg'));
+
+$('start-current-simulation').addEventListener('click', () => {
+  try {
+    if (!last?.currentHandoff) throw new Error('현재 데이터 기준으로 전달할 수 있는 종목 가격이 없습니다.');
+    saveCurrentSimulationHandoff(localStorage, last.currentHandoff);
+    location.href = 'current-simulation.html';
+  } catch (error) {
+    $('snapshot-status').textContent = '현재 전략 전달 실패: ' + error.message;
+  }
+});
 
 // 리밸런싱 매매 내역: 한 줄 요약 + 접힌 표
 function trades(log) {

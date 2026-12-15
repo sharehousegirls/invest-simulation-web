@@ -145,3 +145,14 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 기준 main SHA `cfb2be8c713b4d946f6b4808645fca4b4be7603d`; PR mergeable=true, behind=0 확인. 로컬 테스트 NOT RUN, 실제 물리 PC/태블릿 실기기 검증 NOT RUN.
 - PR #35 병합 전 상태: CI와 변경 파일 검토 완료. 병합 후 main SHA 및 Pages 배포 workflow를 별도 확인한다.
 - 다음 우선순위: 전략 엔진 결과를 Current Simulation 초기 목표 비중으로 전달하는 인터페이스와 데이터 출처 메타데이터.
+
+
+## Current Simulation 전략 연결 (2026-12-15)
+- 기능 브랜치: `chatgpt/current-simulation-strategy-handoff`
+- 과거 백테스트의 최종 포트폴리오 비중을 Current Simulation 시작 입력으로 전달한다.
+- 전략명, 시장, 가격 출처/갱신일, 가격 기준 월, 전체 보유 비중 및 해당 월말 가격을 전달한다.
+- 보유 종목 가격이 하나라도 결측/무효이면 부분 전달하지 않고 전체 전달을 거부한다.
+- Current Simulation 화면에서 사용자가 명시적으로 불러온 뒤 시작하며 기존 저장 시뮬레이션과 사용자 설정을 덮어쓰지 않는다.
+- 원장 JSON에 시장·출처·기준일 메타데이터를 보존한다. 가격 자동 갱신과 자동 월별 진행은 범위 밖이다.
+- 회귀 테스트: payload 유효성, 결측 가격, 비중 상한, 저장/복원, 원장 데이터 출처 검증.
+- PR/CI/배포 결과는 검증 후 기록한다.

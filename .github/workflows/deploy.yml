@@ -71,6 +71,8 @@ jobs:
         run: node tests/current-simulation-storage.mjs
       - name: Current simulation strategy handoff regression test
         run: node tests/current-simulation-handoff.mjs
+      - name: Historical backtest missing-return regression test
+        run: node tests/backtest-missing-return.mjs
       - name: App JavaScript syntax check
         run: node --check js/app.js
 

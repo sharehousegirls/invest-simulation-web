@@ -17,7 +17,7 @@ function reset(market) {
   for (const k of Object.keys(D)) delete D[k];
   D.VER = ++VER; // 데이터가 바뀌었음을 점수 캐시 등에 알림
   Object.assign(D, { market, source: 'sample', updated: null, dates: [], N: 0, P: {}, R: {}, ETF: [], SK: [], NAME: {}, SECTOR: {}, IDX: {},
-    PER: {}, PBR: {}, CAP: {}, ROE: {}, BPS: {}, EPS: {}, DEBT: {}, DY: {}, PSR: {}, EY: {}, ROC: {}, GPA: {}, FS: {}, Z: {}, BBY: {}, NCAV: {}, ACC: {}, ROE5: {}, POS5: {}, CR: {}, PCR: {}, DGY: {}, BADPX: [] }, MARKETS[market] || MARKETS.us);
+    PER: {}, PBR: {}, CAP: {}, ROE: {}, BPS: {}, EPS: {}, DEBT: {}, DY: {}, PSR: {}, EY: {}, ROC: {}, GPA: {}, FS: {}, Z: {}, BBY: {}, NCAV: {}, ACC: {}, ROE5: {}, POS5: {}, CR: {}, PCR: {}, DGY: {}, P_RAW: {}, BADPX: [] }, MARKETS[market] || MARKETS.us);
   loaded.clear();
 }
 
@@ -26,24 +26,28 @@ const num = v => (v == null || !isFinite(v) ? NaN : +v);
 function finish() {
   D.N = D.dates.length;
   for (const k in D.P) {
-    const p = D.P[k], r = new Array(D.N).fill(NaN);
-    for (let t = 1; t < D.N; t++) if (p[t] > 0 && p[t - 1] > 0) r[t] = p[t] / p[t - 1] - 1;
-    // 비정상 변동은 0%로 보정하지 않는다. 원본 가격은 보존하고 해당 월 수익률만
-    // 결측(NaN)으로 표시해 백테스트·신호 계산이 잘못된 값을 사용하지 못하게 한다.
+    const p = D.P[k], raw = p.slice(), r = new Array(D.N).fill(NaN);
+    D.P_RAW[k] = raw;
+    for (let t = 1; t < D.N; t++) if (raw[t] > 0 && raw[t - 1] > 0) r[t] = raw[t] / raw[t - 1] - 1;
+    // 비정상 변동은 0%로 보정하지 않는다. 원본은 P_RAW에 보존하고,
+    // 분석용 가격 P와 수익률 R은 해당 월을 결측으로 표시한다.
+    const invalidPriceMonths = new Set();
     for (let t = 1; t < D.N; t++) {
       if (Number.isFinite(r[t]) && (r[t] > 3 || r[t] < -.95)) {
+        invalidPriceMonths.add(t);
         D.BADPX.push({
           ticker: k,
           index: t,
           date: D.dates[t],
-          previousPrice: p[t - 1],
-          currentPrice: p[t],
+          previousPrice: raw[t - 1],
+          currentPrice: raw[t],
           observedReturn: r[t],
           reason: r[t] > 3 ? 'monthly_return_above_300_percent' : 'monthly_return_below_minus_95_percent'
         });
-        r[t] = NaN;
       }
     }
+    for (const t of invalidPriceMonths) p[t] = NaN;
+    for (let t = 1; t < D.N; t++) if (invalidPriceMonths.has(t) || invalidPriceMonths.has(t - 1)) r[t] = NaN;
     D.R[k] = r;
   }
   for (const k of D.ETF) D.NAME[k] = D.NAME[k] || ETF_NAMES[k] || k;

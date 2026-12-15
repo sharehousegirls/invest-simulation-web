@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { D } from '../js/data.js';
-import { run } from '../js/engine.js';
+import { run, stats } from '../js/engine.js';
 
 function setup({ returns, dates = [[2024, 1], [2024, 2]], holdings = { AAA: 1 } }) {
   for (const key of Object.keys(D)) delete D[key];
@@ -56,5 +56,30 @@ assert.throws(
   /BBB at 2024-02/,
   'every held asset must have a valid next-month return'
 );
+
+
+setup({ returns: { AAA: [0, 0.1, -0.05] }, dates: [[2024, 1], [2024, 2], [2024, 3]] });
+D.R.CASH = [0, NaN, 0.01];
+const missingRiskFree = stats([1, 1.1, 1.0], 0);
+assert.equal(missingRiskFree.riskFreeAvailable, false, 'missing cash return data must not be assumed to be zero');
+assert.equal(missingRiskFree.sharpe, null, 'Sharpe ratio must be unavailable when any risk-free month is missing');
+assert.deepEqual(missingRiskFree.missingRiskFreeMonths, [1]);
+
+D.R.CASH = [0, 0, 0];
+const genuineZeroRiskFree = stats([1, 1.1, 1.0], 0);
+assert.equal(genuineZeroRiskFree.riskFreeAvailable, true, 'a genuine numeric zero cash return is valid');
+assert.equal(genuineZeroRiskFree.rf, 0);
+assert.ok(Number.isFinite(genuineZeroRiskFree.sharpe));
+
+D.R.CASH = [0, 0.01, 0.02];
+const validRiskFree = stats([1, 1.1, 1.0], 0);
+assert.equal(validRiskFree.riskFreeAvailable, true);
+assert.ok(Math.abs(validRiskFree.rf - 0.015) < 1e-12);
+assert.ok(Number.isFinite(validRiskFree.sharpe));
+
+D.R.CASH = [0, -1.1, 0.01];
+const invalidRiskFree = stats([1, 1.1, 1.0], 0);
+assert.equal(invalidRiskFree.riskFreeAvailable, false, 'risk-free returns below -100% are invalid');
+assert.equal(invalidRiskFree.sharpe, null);
 
 console.log('historical backtest missing-return guard tests passed');

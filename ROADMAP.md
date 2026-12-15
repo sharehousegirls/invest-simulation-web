@@ -140,5 +140,8 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 테스트: 전액 투자, 수수료 0, 반복 리밸런싱, 음수 현금 스냅샷 거부, 음수 보유 수량, 월별 이력 누락, 최종 평가액 불일치를 검증한다.
 - 범위 한계: point-in-time 데이터, 자동 가격 공급, 전략 엔진 연동은 구현하지 않는다.
 - PR #35: https://github.com/sharehousegirls/invest-simulation-web/pull/35
-- PR/CI/배포 결과는 검증 후 기록한다.
+- CI 보강: GitHub Actions에 Python 3.12 + pandas 설치 및 `tests/test_fetch.py` 실행을 추가해 기존 npm test 스크립트에서 빠져 있던 데이터 파이프라인 회귀 검증을 포함한다.
+- PR #35 최신 head `b4a091b3da78391bcb7438fb3e1079fdb49a4358`의 Workflow Run #114 (`49451183530`): test job SUCCESS. Python 데이터 파이프라인, Node 로직/스냅샷/저장/CSV 테스트, Chromium 설치, desktop/tablet 브라우저 회귀 모두 PASS. PR 이벤트이므로 deploy job은 정상적으로 SKIPPED.
+- 기준 main SHA `cfb2be8c713b4d946f6b4808645fca4b4be7603d`; PR mergeable=true, behind=0 확인. 로컬 테스트 NOT RUN, 실제 물리 PC/태블릿 실기기 검증 NOT RUN.
+- PR #35 병합 전 상태: CI와 변경 파일 검토 완료. 병합 후 main SHA 및 Pages 배포 workflow를 별도 확인한다.
 - 다음 우선순위: 전략 엔진 결과를 Current Simulation 초기 목표 비중으로 전달하는 인터페이스와 데이터 출처 메타데이터.

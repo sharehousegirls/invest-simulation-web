@@ -84,16 +84,40 @@ export function rebalanceCurrentSimulation(previous, { month, prices, targetWeig
   const currentValues = {};
   for (const ticker of required) currentValues[ticker] = (previous.positions[ticker]?.shares || 0) * prices[ticker];
   const equity = previous.cash + Object.values(currentValues).reduce((a, b) => a + b, 0);
-  const desired = Object.fromEntries(entries.map(([ticker, weight]) => [ticker, equity * weight]));
-  let turnover = 0;
-  for (const ticker of required) turnover += Math.abs((desired[ticker] || 0) - (currentValues[ticker] || 0));
-  const fees = turnover * feeRate;
+  if (!finitePositive(equity) || previous.cash < 0) throw new RangeError('portfolio equity and cash must be non-negative before rebalancing');
+
+  // Solve fees against post-fee target holdings. Since total target weight
+  // is at most 100% and feeRate is below 100%, this monotonic equation has
+  // a unique solution in [0, equity].
+  const calculateAtFee = feeAmount => {
+    const investableEquity = equity - feeAmount;
+    const desiredValues = Object.fromEntries(entries.map(([ticker, weight]) => [ticker, investableEquity * weight]));
+    let turnover = 0;
+    for (const ticker of required) turnover += Math.abs((desiredValues[ticker] || 0) - (currentValues[ticker] || 0));
+    return { desiredValues, feeEstimate: turnover * feeRate };
+  };
+  let lowFee = 0;
+  let highFee = equity;
+  for (let iteration = 0; iteration < 100; iteration += 1) {
+    const candidateFee = (lowFee + highFee) / 2;
+    const candidate = calculateAtFee(candidateFee);
+    if (candidate.feeEstimate > candidateFee) lowFee = candidateFee;
+    else highFee = candidateFee;
+  }
+  const fees = highFee;
+  const desired = calculateAtFee(fees).desiredValues;
+  const investedAfterFees = Object.values(desired).reduce((a, b) => a + b, 0);
+  let cashAfterFees = equity - fees - investedAfterFees;
+  if (cashAfterFees < -Math.max(1e-8, equity * 1e-10)) {
+    throw new RangeError('rebalance would create a negative cash balance');
+  }
+  if (cashAfterFees < 0) cashAfterFees = 0;
   const next = clone(previous);
   next.positions = {};
   for (const [ticker, value] of Object.entries(desired)) {
     if (value > 0) next.positions[ticker] = { shares: value / prices[ticker], lastPrice: prices[ticker], weight: targetWeights[ticker] };
   }
-  next.cash = equity - Object.values(desired).reduce((a, b) => a + b, 0) - fees;
+  next.cash = cashAfterFees;
   next.currentValue = equity - fees;
   next.targetWeights = clone(targetWeights);
   next.feeRate = feeRate;
@@ -108,6 +132,49 @@ export function serializeCurrentSimulation(state) {
 }
 export function parseCurrentSimulation(serialized) {
   const value = JSON.parse(serialized);
-  if (value?.schemaVersion !== 1 || value.frequency !== 'monthly' || !Array.isArray(value.history)) throw new TypeError('invalid current simulation snapshot');
+  const isRecord = item => item !== null && typeof item === 'object' && !Array.isArray(item);
+  const nonNegative = number => Number.isFinite(number) && number >= 0;
+  const positive = number => Number.isFinite(number) && number > 0;
+  if (!isRecord(value) || value.schemaVersion !== 1 || value.frequency !== 'monthly' || value.status !== 'active') {
+    throw new TypeError('invalid current simulation snapshot metadata');
+  }
+  if (typeof value.id !== 'string' || !value.id || typeof value.name !== 'string' || !value.name ||
+      !validMonth(value.startMonth) || !validMonth(value.currentMonth) ||
+      !positive(value.initialCapital) ||
+      !positive(value.currentValue) || !nonNegative(value.cash) || !Number.isFinite(value.feeRate) || value.feeRate < 0 || value.feeRate >= 1) {
+    throw new TypeError('invalid current simulation snapshot values');
+  }
+  if (!isRecord(value.targetWeights) || !Object.keys(value.targetWeights).length || !isRecord(value.positions) ||
+      !Array.isArray(value.history) || !value.history.length) {
+    throw new TypeError('invalid current simulation snapshot collections');
+  }
+  const weights = Object.entries(value.targetWeights);
+  if (weights.some(([ticker, weight]) => !ticker.trim() || !nonNegative(weight))) {
+    throw new TypeError('invalid target weights in snapshot');
+  }
+  if (weights.reduce((sum, [, weight]) => sum + weight, 0) > 1.0000001) {
+    throw new RangeError('snapshot target weights exceed 100%');
+  }
+  for (const [ticker, position] of Object.entries(value.positions)) {
+    if (!Object.hasOwn(value.targetWeights, ticker) || !isRecord(position) ||
+        !positive(position.shares) || !positive(position.lastPrice) ||
+        !nonNegative(position.weight) || position.weight !== value.targetWeights[ticker]) {
+      throw new TypeError('invalid position in snapshot: ' + ticker);
+    }
+  }
+  let expectedMonth = value.startMonth;
+  for (let index = 0; index < value.history.length; index += 1) {
+    const row = value.history[index];
+    if (!isRecord(row) || row.month !== expectedMonth || !positive(row.value) ||
+        !nonNegative(row.cash) || !nonNegative(row.fees) ||
+        !(row.return === null || (Number.isFinite(row.return) && row.return > -1))) {
+      throw new TypeError('invalid or non-sequential history row at index ' + index);
+    }
+    expectedMonth = nextMonth(expectedMonth);
+  }
+  const finalRow = value.history.at(-1);
+  if (finalRow.month !== value.currentMonth || finalRow.value !== value.currentValue || finalRow.cash !== value.cash) {
+    throw new TypeError('snapshot summary does not match final history row');
+  }
   return freeze(value);
 }

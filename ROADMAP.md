@@ -126,5 +126,22 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 데이터는 사용자가 직접 입력한다. 자동 시세 수집·자동 월별 실행·전략 함수 연결은 포함하지 않으며, 출처와 기준일 검증은 사용자 책임임을 화면에 표시한다.
 - UI 컨트롤러 구문 검사를 npm test 및 Actions에 포함하고, Pages 배포 산출물에 새 페이지를 포함한다.
 - PR: #31 — https://github.com/sharehousegirls/invest-simulation-web/pull/31
-- 최신 head SHA: `116b5c456edc0976423fd64fdf1b572c41e2039e`
-- PR #31에서 CI 실행 기록이 아직 생성되지 않아 검증 BLOCKED. 병합 조건 미충족으로 미병합. Actions 실행 결과와 브라우저 검증은 후속 확인 후 기록한다.
+- PR #31: 실제 Squash Merge 완료 — merge SHA `684ab082990d01b9279f7d8c138d799dcfe2f822`.
+- PR #31의 병합 후 Pages 배포는 후속 main push Workflow에서 성공 확인됨. 이 항목은 과거 상태 기록이며 현재 미완료 작업으로 취급하지 않는다.
+
+
+## Current Simulation 스냅샷 구조 검증 강화 (2026-12-15)
+- 기준 main SHA: cfb2be8c713b4d946f6b4808645fca4b4be7603d
+- 기능 브랜치: `chatgpt/current-simulation-snapshot-validation`
+- 목적: 브라우저 저장/JSON에서 복원하는 스냅샷의 메타데이터, 현금·평가액·수수료, 목표 비중, 보유 수량, 월별 이력 연속성 및 최종 요약 일치 여부를 검증한다.
+- 잘못된 값은 자동 보정하거나 0으로 치환하지 않고 복원을 거부한다.
+- 리밸런싱 수수료를 반영한 순자산 기준으로 목표 보유액을 계산하고, 이분 탐색으로 거래 수수료 방정식을 안정적으로 풀이한다.
+- 차입/마진 모델이 없는 현재 시뮬레이션에서는 리밸런싱 및 스냅샷 복원 시 음수 현금을 거부한다.
+- 테스트: 전액 투자, 수수료 0, 반복 리밸런싱, 음수 현금 스냅샷 거부, 음수 보유 수량, 월별 이력 누락, 최종 평가액 불일치를 검증한다.
+- 범위 한계: point-in-time 데이터, 자동 가격 공급, 전략 엔진 연동은 구현하지 않는다.
+- PR #35: https://github.com/sharehousegirls/invest-simulation-web/pull/35
+- CI 보강: GitHub Actions에 Python 3.12 + pandas 설치 및 `tests/test_fetch.py` 실행을 추가해 기존 npm test 스크립트에서 빠져 있던 데이터 파이프라인 회귀 검증을 포함한다.
+- PR #35 최신 head `b4a091b3da78391bcb7438fb3e1079fdb49a4358`의 Workflow Run #114 (`49451183530`): test job SUCCESS. Python 데이터 파이프라인, Node 로직/스냅샷/저장/CSV 테스트, Chromium 설치, desktop/tablet 브라우저 회귀 모두 PASS. PR 이벤트이므로 deploy job은 정상적으로 SKIPPED.
+- 기준 main SHA `cfb2be8c713b4d946f6b4808645fca4b4be7603d`; PR mergeable=true, behind=0 확인. 로컬 테스트 NOT RUN, 실제 물리 PC/태블릿 실기기 검증 NOT RUN.
+- PR #35 병합 전 상태: CI와 변경 파일 검토 완료. 병합 후 main SHA 및 Pages 배포 workflow를 별도 확인한다.
+- 다음 우선순위: 전략 엔진 결과를 Current Simulation 초기 목표 비중으로 전달하는 인터페이스와 데이터 출처 메타데이터.

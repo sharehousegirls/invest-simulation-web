@@ -1,6 +1,7 @@
 import { createCurrentSimulation, advanceCurrentSimulation, serializeCurrentSimulation, parseCurrentSimulation } from './current-simulation.js';
 import { currentSimulationCsv } from './current-simulation-export.js';
 import { saveCurrentSimulation, loadCurrentSimulation } from './current-simulation-storage.js';
+import { loadCurrentSimulationHandoff } from './current-simulation-handoff.js';
 const $ = id => document.getElementById(id);
 let state = null;
 const money = n => new Intl.NumberFormat('ko-KR',{maximumFractionDigits:0}).format(n);
@@ -28,9 +29,27 @@ function download(name, content, type) {
   const url=URL.createObjectURL(new Blob([content],{type})), a=document.createElement('a');
   a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
 }
-$('start').addEventListener('click', () => {
+$('load-strategy-handoff').addEventListener('click', () => {
   try {
-    state=createCurrentSimulation({id:'paper-'+Date.now(),name:$('name').value || '내 가상 전략',startMonth:$('startMonth').value,initialCapital:Number($('capital').value),feeRate:Number($('fee').value)/100,targetWeights:json('weights'),initialPrices:json('initialPrices')});
+    const handoff = loadCurrentSimulationHandoff(window.localStorage);
+    if (!handoff) throw new Error('전달된 백테스트 전략이 없습니다. 과거 백테스트에서 먼저 전략을 전달해 주세요.');
+    $('name').value = handoff.strategyName;
+    $('startMonth').value = handoff.priceMonth;
+    $('weights').value = JSON.stringify(handoff.targetWeights, null, 2);
+    $('initialPrices').value = JSON.stringify(handoff.prices, null, 2);
+    window.currentSimulationDataContext = {
+      market: handoff.market, source: handoff.dataSource,
+      dataUpdated: handoff.dataUpdated, priceMonth: handoff.priceMonth
+    };
+    $('message').textContent = '백테스트 전략을 불러왔습니다. 기준 월 ' + handoff.priceMonth +
+      ' · ' + handoff.market.toUpperCase() + ' · ' + handoff.dataSource +
+      (handoff.dataUpdated ? ' · 데이터 갱신일 ' + handoff.dataUpdated : ' · 갱신일 미제공') +
+      '. 가격은 해당 월말 기준이며 다음 달부터 수동으로 진행합니다.';
+  } catch (error) { $('message').textContent = '전략 불러오기 실패: ' + error.message; }
+});
+\n$('start').addEventListener('click', () => {
+  try {
+    state=createCurrentSimulation({id:'paper-'+Date.now(),name:$('name').value || '내 가상 전략',startMonth:$('startMonth').value,initialCapital:Number($('capital').value),feeRate:Number($('fee').value)/100,targetWeights:json('weights'),initialPrices:json('initialPrices'),dataContext:window.currentSimulationDataContext || null});
     $('message').textContent='가상 포트폴리오를 시작했습니다. 실제 거래는 발생하지 않습니다.'; persist(); render();
   } catch(e) { $('message').textContent=e.message; }
 });

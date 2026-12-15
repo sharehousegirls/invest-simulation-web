@@ -84,16 +84,41 @@ export function rebalanceCurrentSimulation(previous, { month, prices, targetWeig
   const currentValues = {};
   for (const ticker of required) currentValues[ticker] = (previous.positions[ticker]?.shares || 0) * prices[ticker];
   const equity = previous.cash + Object.values(currentValues).reduce((a, b) => a + b, 0);
-  const desired = Object.fromEntries(entries.map(([ticker, weight]) => [ticker, equity * weight]));
-  let turnover = 0;
-  for (const ticker of required) turnover += Math.abs((desired[ticker] || 0) - (currentValues[ticker] || 0));
-  const fees = turnover * feeRate;
+  if (!finitePositive(equity)) throw new RangeError('portfolio equity must be positive before rebalancing');
+
+  // Solve fees against post-fee target holdings. This prevents a 100% target
+  // allocation from spending the fee reserve and creating negative cash.
+  let fees = 0;
+  let desired = {};
+  for (let iteration = 0; iteration < 200; iteration += 1) {
+    const investableEquity = equity - fees;
+    desired = Object.fromEntries(entries.map(([ticker, weight]) => [ticker, investableEquity * weight]));
+    let turnover = 0;
+    for (const ticker of required) turnover += Math.abs((desired[ticker] || 0) - (currentValues[ticker] || 0));
+    const nextFees = turnover * feeRate;
+    if (!Number.isFinite(nextFees) || nextFees >= equity) {
+      throw new RangeError('rebalance fees exceed available portfolio equity');
+    }
+    if (Math.abs(nextFees - fees) < Math.max(1e-10, equity * 1e-12)) {
+      fees = nextFees;
+      desired = Object.fromEntries(entries.map(([ticker, weight]) => [ticker, (equity - fees) * weight]));
+      break;
+    }
+    fees = nextFees;
+    if (iteration === 199) throw new Error('rebalance fee calculation did not converge');
+  }
+  const investedAfterFees = Object.values(desired).reduce((a, b) => a + b, 0);
+  let cashAfterFees = equity - fees - investedAfterFees;
+  if (cashAfterFees < -Math.max(1e-8, equity * 1e-10)) {
+    throw new RangeError('rebalance would create a negative cash balance');
+  }
+  if (cashAfterFees < 0) cashAfterFees = 0;
   const next = clone(previous);
   next.positions = {};
   for (const [ticker, value] of Object.entries(desired)) {
     if (value > 0) next.positions[ticker] = { shares: value / prices[ticker], lastPrice: prices[ticker], weight: targetWeights[ticker] };
   }
-  next.cash = equity - Object.values(desired).reduce((a, b) => a + b, 0) - fees;
+  next.cash = cashAfterFees;
   next.currentValue = equity - fees;
   next.targetWeights = clone(targetWeights);
   next.feeRate = feeRate;

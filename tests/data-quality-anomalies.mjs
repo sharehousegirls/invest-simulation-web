@@ -36,7 +36,7 @@ loadFromObject({ meta: { ...meta, dates: ['2024-01', '2024-02', '2024-03'] }, px
 assert.deepEqual(D.P_RAW.AAA, [100, 100, 110]);
 assert.deepEqual(D.P.AAA, [100, 100, 110]);
 assert.equal(D.R.AAA[1], 0);
-assert.equal(D.R.AAA[2], 0.1);
+assert.ok(Math.abs(D.R.AAA[2] - 0.1) < 1e-12, 'valid decimal returns use a floating-point tolerance');
 assert.deepEqual(D.BADPX, []);
 
 console.log('data quality anomaly audit tests passed');

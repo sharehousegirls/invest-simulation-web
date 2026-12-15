@@ -357,9 +357,9 @@ function trades(log) {
 
 function table() {
   const { s, cap, series, dca, invested } = last, ss = series.map(x => ({ ...stats(x.eq, s), money: x.money.at(-1) }));
-  const rows = [['누적 수익률', x => pct(x.fin - 1), 'fin'], ['CAGR', x => pct(x.cagr), 'cagr'], ['MDD', x => pct(x.mdd), 'mdd'], ['샤프지수', x => x.sharpe.toFixed(2), 'sharpe'], ['연 변동성', x => (x.vol * 100).toFixed(1) + '%', 'vol', 1], ['최고의 해', x => `${pct(x.bestY)} (${x.bestYr}년)`, 'bestY'], ['최악의 해', x => `${pct(x.worstY)} (${x.worstYr}년)`, 'worstY']];
+  const rows = [['누적 수익률', x => pct(x.fin - 1), 'fin'], ['CAGR', x => pct(x.cagr), 'cagr'], ['MDD', x => pct(x.mdd), 'mdd'], ['샤프지수', x => Number.isFinite(x.sharpe) ? x.sharpe.toFixed(2) : '데이터 부족', 'sharpe'], ['연 변동성', x => (x.vol * 100).toFixed(1) + '%', 'vol', 1], ['최고의 해', x => `${pct(x.bestY)} (${x.bestYr}년)`, 'bestY'], ['최악의 해', x => `${pct(x.worstY)} (${x.worstYr}년)`, 'worstY']];
   $('stats').innerHTML = `<thead><tr><th>지표</th>${series.map(x => `<th><span style="color:${x.col}">■</span> ${esc(x.name)}</th>`).join('')}</tr></thead><tbody>` +
-    rows.map(([l, f, k, low]) => { const vs = ss.map(x => x[k] ?? 0), bst = low ? Math.min(...vs) : Math.max(...vs); return `<tr><td>${l}</td>${ss.map(x => `<td class="num${x[k] === bst && ss.length > 1 ? ' good' : ''}">${f(x)}</td>`).join('')}</tr>`; }).join('') + '</tbody>';
+    rows.map(([l, f, k, low]) => { const vs = ss.map(x => x[k]).filter(Number.isFinite), bst = vs.length ? (low ? Math.min(...vs) : Math.max(...vs)) : null; return `<tr><td>${l}</td>${ss.map(x => `<td class="num${Number.isFinite(x[k]) && x[k] === bst && vs.length > 1 ? ' good' : ''}">${f(x)}</td>`).join('')}</tr>`; }).join('') + '</tbody>';
 }
 
 // 강건성 점검 (backtest-expert 방법론: 비용 가중, 파라미터 고원, 기간 분할, 연도별 일관성) — 숫자 위주 표

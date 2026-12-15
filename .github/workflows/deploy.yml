@@ -28,6 +28,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python test dependency
+        run: python -m pip install pandas
+      - name: Data pipeline regression test
+        run: python tests/test_fetch.py
       - name: Strategy smoke test
         run: node tests/smoke.mjs
       - name: Company discovery logic test

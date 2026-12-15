@@ -1,12 +1,12 @@
 export const CURRENT_SIMULATION_HANDOFF_KEY = 'qlab-current-simulation-handoff-v1';
 
-const validMonth = value => typeof value === 'string' && /^\\d{4}-(0[1-9]|1[0-2])$/.test(value);
+const validMonth = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 
 export function createCurrentSimulationHandoff({ strategyName, market, dataSource, dataUpdated = null, priceMonth, targetWeights, prices }) {
   if (typeof strategyName !== 'string' || !strategyName.trim()) throw new TypeError('strategyName is required');
   if (!['us', 'kr'].includes(market)) throw new TypeError('market must be us or kr');
   if (typeof dataSource !== 'string' || !dataSource.trim()) throw new TypeError('dataSource is required');
-  if (dataUpdated !== null && (typeof dataUpdated !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dataUpdated))) throw new TypeError('invalid dataUpdated');
+  if (dataUpdated !== null && (typeof dataUpdated !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dataUpdated))) throw new TypeError('invalid dataUpdated');
   if (!validMonth(priceMonth)) throw new TypeError('priceMonth must be YYYY-MM');
   if (!targetWeights || typeof targetWeights !== 'object' || Array.isArray(targetWeights) ||
       !prices || typeof prices !== 'object' || Array.isArray(prices)) throw new TypeError('weights and prices are required');

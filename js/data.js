@@ -17,7 +17,7 @@ function reset(market) {
   for (const k of Object.keys(D)) delete D[k];
   D.VER = ++VER; // 데이터가 바뀌었음을 점수 캐시 등에 알림
   Object.assign(D, { market, source: 'sample', updated: null, dates: [], N: 0, P: {}, R: {}, ETF: [], SK: [], NAME: {}, SECTOR: {}, IDX: {},
-    PER: {}, PBR: {}, CAP: {}, ROE: {}, BPS: {}, EPS: {}, DEBT: {}, DY: {}, PSR: {}, EY: {}, ROC: {}, GPA: {}, FS: {}, Z: {}, BBY: {}, NCAV: {}, ACC: {}, ROE5: {}, POS5: {}, CR: {}, PCR: {}, DGY: {} }, MARKETS[market] || MARKETS.us);
+    PER: {}, PBR: {}, CAP: {}, ROE: {}, BPS: {}, EPS: {}, DEBT: {}, DY: {}, PSR: {}, EY: {}, ROC: {}, GPA: {}, FS: {}, Z: {}, BBY: {}, NCAV: {}, ACC: {}, ROE5: {}, POS5: {}, CR: {}, PCR: {}, DGY: {}, BADPX: [] }, MARKETS[market] || MARKETS.us);
   loaded.clear();
 }
 
@@ -28,11 +28,22 @@ function finish() {
   for (const k in D.P) {
     const p = D.P[k], r = new Array(D.N).fill(NaN);
     for (let t = 1; t < D.N; t++) if (p[t] > 0 && p[t - 1] > 0) r[t] = p[t] / p[t - 1] - 1;
-    // 한 달 +300% 초과·-95% 미만은 티커 재사용·분할 처리 오류 같은 시세 오류로 보고 수익률에서 뺀다
-    let bad = false;
-    for (let t = 1; t < D.N; t++) if (r[t] > 3 || r[t] < -.95) { r[t] = 0; bad = true; D.BADPX = (D.BADPX || 0) + 1; }
-    // 오류가 있던 종목은 가격도 수익률로 다시 이어 붙여 신호(모멘텀·이동평균)에도 오류가 섞이지 않게 함
-    if (bad) { for (let t = 1; t < D.N; t++) if (p[t] > 0 && p[t - 1] > 0) p[t] = p[t - 1] * (1 + r[t]); }
+    // 비정상 변동은 0%로 보정하지 않는다. 원본 가격은 보존하고 해당 월 수익률만
+    // 결측(NaN)으로 표시해 백테스트·신호 계산이 잘못된 값을 사용하지 못하게 한다.
+    for (let t = 1; t < D.N; t++) {
+      if (Number.isFinite(r[t]) && (r[t] > 3 || r[t] < -.95)) {
+        D.BADPX.push({
+          ticker: k,
+          index: t,
+          date: D.dates[t],
+          previousPrice: p[t - 1],
+          currentPrice: p[t],
+          observedReturn: r[t],
+          reason: r[t] > 3 ? 'monthly_return_above_300_percent' : 'monthly_return_below_minus_95_percent'
+        });
+        r[t] = NaN;
+      }
+    }
     D.R[k] = r;
   }
   for (const k of D.ETF) D.NAME[k] = D.NAME[k] || ETF_NAMES[k] || k;

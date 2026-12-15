@@ -10,7 +10,7 @@ const payload = createCurrentSimulationHandoff({
   targetWeights: { AAA: 0.6, BBB: 0.3 }, prices: { AAA: 100, BBB: 50 }
 });
 assert.equal(payload.priceMonth, '2026-11');
-assert.equal(Object.values(payload.targetWeights).reduce((a,b)=>a+b,0), 0.9);
+assert.ok(Math.abs(Object.values(payload.targetWeights).reduce((a,b)=>a+b,0) - 0.9) < 1e-12);
 assert.throws(() => createCurrentSimulationHandoff({ ...payload, prices: { AAA: 100 } }), error => error.code === 'MISSING_HANDOFF_PRICE' && error.tickers.includes('BBB'));
 assert.throws(() => createCurrentSimulationHandoff({ ...payload, targetWeights: { AAA: 1.1 } }), /100%/);
 const map = new Map();

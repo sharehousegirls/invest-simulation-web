@@ -60,6 +60,7 @@ export function run(wf, s, e, reb, fee, log = null) {
     const nextIndex = t + 1;
     const nextDate = D.dates?.[nextIndex];
     for (const k in w) {
+      if (w[k] === 0) continue;
       const series = D.R?.[k];
       const assetReturn = series?.[nextIndex];
       if (!Number.isFinite(assetReturn) || assetReturn < -1) {
@@ -70,7 +71,10 @@ export function run(wf, s, e, reb, fee, log = null) {
     }
     v *= (1 + r) * (1 - c);
     eq.push(v);
-    if (r > -1) for (const k in w) w[k] = w[k] * (1 + D.R[k][nextIndex]) / (1 + r);
+    if (r > -1) for (const k in w) {
+      if (w[k] === 0) continue;
+      w[k] = w[k] * (1 + D.R[k][nextIndex]) / (1 + r);
+    }
   }
   return { eq, last: w };
 }

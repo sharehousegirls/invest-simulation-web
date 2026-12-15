@@ -47,6 +47,8 @@ assert.throws(
 setup({ returns: { AAA: [0, 0], BBB: [0, NaN] } });
 const unheldMissing = run(() => ({ AAA: 1 }), 0, 1, 1, 0);
 assert.deepEqual(unheldMissing.eq, [1, 1], 'missing data for an unheld asset must not affect the portfolio');
+const zeroWeightMissing = run(() => ({ AAA: 1, BBB: 0 }), 0, 1, 1, 0);
+assert.deepEqual(zeroWeightMissing.eq, [1, 1], 'zero-weight assets are not holdings and must not require returns');
 
 setup({ returns: { AAA: [0, 0.1], BBB: [0, NaN] } });
 assert.throws(

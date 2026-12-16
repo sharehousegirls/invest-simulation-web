@@ -1,4 +1,4 @@
-const validMonth = value => typeof value === 'string' && /^\\d{4}-(0[1-9]|1[0-2])$/.test(value);
+const validMonth = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 const positive = value => Number.isFinite(value) && value > 0;
 
 function monthKey(value) {
@@ -54,7 +54,7 @@ export function resolveMonthlyMarketPrices(data, { market, month, tickers }) {
   const source = data.meta?.price_source;
   if (typeof source !== 'string' || !source.trim()) throw new TypeError('가격 출처 메타데이터가 없습니다.');
   const dataUpdated = data.updated ?? null;
-  if (dataUpdated !== null && (typeof dataUpdated !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dataUpdated))) {
+  if (dataUpdated !== null && (typeof dataUpdated !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dataUpdated))) {
     throw new TypeError('가격 데이터 갱신일 메타데이터가 올바르지 않습니다.');
   }
   return {

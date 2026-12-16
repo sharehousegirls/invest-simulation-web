@@ -71,6 +71,10 @@ jobs:
         run: node tests/current-simulation-storage.mjs
       - name: Current simulation strategy handoff regression test
         run: node tests/current-simulation-handoff.mjs
+      - name: Current simulation market data regression test
+        run: node tests/current-simulation-market-data.mjs
+      - name: Current simulation desktop/tablet browser regression test
+        run: node tests/current-simulation-browser.mjs
       - name: Historical backtest missing-return regression test
         run: node tests/backtest-missing-return.mjs
       - name: Source price anomaly audit regression test

@@ -13,6 +13,11 @@ const nextMonth = month => {
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
 };
 const finitePositive = value => Number.isFinite(value) && value > 0;
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const validDataContext = (context, expectedMonth) => isRecord(context) &&
+  ['us', 'kr'].includes(context.market) && typeof context.source === 'string' && context.source.trim() &&
+  validMonth(context.priceMonth) && context.priceMonth === expectedMonth &&
+  (context.dataUpdated === null || (typeof context.dataUpdated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(context.dataUpdated)));
 
 export function createCurrentSimulation({ id, name, startMonth, initialCapital, targetWeights, initialPrices, feeRate = 0, dataContext = null }) {
   if (!id || !name || !validMonth(startMonth)) throw new TypeError('id, name and YYYY-MM startMonth are required');
@@ -24,6 +29,7 @@ export function createCurrentSimulation({ id, name, startMonth, initialCapital, 
   const weightTotal = entries.reduce((sum, [, weight]) => sum + weight, 0);
   if (weightTotal > 1.0000001) throw new RangeError('target weights must not exceed 100%');
   if (!initialPrices || typeof initialPrices !== 'object') throw new TypeError('initialPrices are required');
+  if (dataContext !== null && !validDataContext(dataContext, startMonth)) throw new TypeError('invalid data context for initial prices');
   const positions = {};
   let invested = 0;
   for (const [ticker, weight] of entries) {
@@ -37,17 +43,19 @@ export function createCurrentSimulation({ id, name, startMonth, initialCapital, 
     schemaVersion: 1, id, name, frequency: 'monthly', startMonth, currentMonth: startMonth,
     initialCapital, feeRate, targetWeights: clone(targetWeights), positions,
     cash: initialCapital - invested, currentValue: initialCapital,
-    history: [{ month: startMonth, value: initialCapital, return: null, cash: initialCapital - invested, fees: 0 }],
+    history: [{ month: startMonth, value: initialCapital, return: null, cash: initialCapital - invested, fees: 0,
+      ...(dataContext ? { dataContext: clone(dataContext) } : {}) }],
     status: 'active',
     ...(dataContext ? { dataContext: clone(dataContext) } : {})
   };
   return freeze(state);
 }
 
-export function advanceCurrentSimulation(previous, { month, prices, cashRate = 0 }) {
+export function advanceCurrentSimulation(previous, { month, prices, cashRate = 0, dataContext = null }) {
   if (!previous || previous.schemaVersion !== 1 || previous.status !== 'active') throw new TypeError('active simulation state is required');
   if (!validMonth(month) || month !== nextMonth(previous.currentMonth)) throw new RangeError('only the next calendar month can be recorded');
   if (!prices || typeof prices !== 'object' || !Number.isFinite(cashRate) || cashRate < -1) throw new TypeError('valid prices and cashRate are required');
+  if (dataContext !== null && !validDataContext(dataContext, month)) throw new TypeError('invalid data context for monthly prices');
   const missing = Object.keys(previous.positions).filter(ticker => !finitePositive(prices[ticker]));
   if (missing.length) {
     const error = new Error('missing monthly prices; no snapshot was written');
@@ -63,7 +71,8 @@ export function advanceCurrentSimulation(previous, { month, prices, cashRate = 0
   const priorValue = previous.currentValue;
   const periodReturn = priorValue > 0 ? next.currentValue / priorValue - 1 : null;
   next.currentMonth = month;
-  next.history.push({ month, value: next.currentValue, return: periodReturn, cash: next.cash, fees: 0 });
+  next.history.push({ month, value: next.currentValue, return: periodReturn, cash: next.cash, fees: 0,
+    ...(dataContext ? { dataContext: clone(dataContext) } : {}) });
   return freeze(next);
 }
 
@@ -149,14 +158,8 @@ export function parseCurrentSimulation(serialized) {
       !Array.isArray(value.history) || !value.history.length) {
     throw new TypeError('invalid current simulation snapshot collections');
   }
-  if (value.dataContext !== undefined) {
-    const context = value.dataContext;
-    if (!context || typeof context !== 'object' || !['us', 'kr'].includes(context.market) ||
-        typeof context.source !== 'string' || !context.source ||
-        !validMonth(context.priceMonth) || context.priceMonth !== value.startMonth ||
-        !(context.dataUpdated === null || (typeof context.dataUpdated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(context.dataUpdated)))) {
-      throw new TypeError('invalid data context in snapshot');
-    }
+  if (value.dataContext !== undefined && !validDataContext(value.dataContext, value.startMonth)) {
+    throw new TypeError('invalid data context in snapshot');
   }
   const weights = Object.entries(value.targetWeights);
   if (weights.some(([ticker, weight]) => !ticker.trim() || !nonNegative(weight))) {
@@ -177,7 +180,8 @@ export function parseCurrentSimulation(serialized) {
     const row = value.history[index];
     if (!isRecord(row) || row.month !== expectedMonth || !positive(row.value) ||
         !nonNegative(row.cash) || !nonNegative(row.fees) ||
-        !(row.return === null || (Number.isFinite(row.return) && row.return > -1))) {
+        !(row.return === null || (Number.isFinite(row.return) && row.return > -1)) ||
+        (row.dataContext !== undefined && !validDataContext(row.dataContext, row.month))) {
       throw new TypeError('invalid or non-sequential history row at index ' + index);
     }
     expectedMonth = nextMonth(expectedMonth);

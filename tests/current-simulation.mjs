@@ -36,6 +36,20 @@ const sourced = createCurrentSimulation({
   dataContext: { market: 'us', source: 'Yahoo Finance', dataUpdated: '2026-12-14', priceMonth: '2026-11' }
 });
 assert.deepEqual(parseCurrentSimulation(serializeCurrentSimulation(sourced)).dataContext, sourced.dataContext);
+
+const monthlySource = { market: 'us', source: 'Yahoo Finance', dataUpdated: '2026-12-14', priceMonth: '2026-12' };
+const sourcedNext = advanceCurrentSimulation(sourced, {
+  month: '2026-12', prices: { AAA: 101 }, dataContext: monthlySource
+});
+assert.deepEqual(sourcedNext.history.at(-1).dataContext, monthlySource);
+assert.deepEqual(parseCurrentSimulation(serializeCurrentSimulation(sourcedNext)).history.at(-1).dataContext, monthlySource);
+const badMonthlySource = JSON.parse(serializeCurrentSimulation(sourcedNext));
+badMonthlySource.history.at(-1).dataContext.priceMonth = '2026-11';
+assert.throws(() => parseCurrentSimulation(JSON.stringify(badMonthlySource)), /non-sequential/);
+assert.throws(() => advanceCurrentSimulation(sourced, {
+  month: '2026-12', prices: { AAA: 101 },
+  dataContext: { market: 'us', source: 'Yahoo Finance', dataUpdated: null, priceMonth: '2026-11' }
+}), /invalid data context/);
 const badContext = JSON.parse(serializeCurrentSimulation(sourced));
 badContext.dataContext.priceMonth = '2026-10';
 assert.throws(() => parseCurrentSimulation(JSON.stringify(badContext)), /invalid data context/);

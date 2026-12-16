@@ -33,6 +33,7 @@ export function resolveMonthlyMarketPrices(data, { market, month, tickers }) {
   if (!Array.isArray(tickers) || !tickers.length || tickers.some(ticker => typeof ticker !== 'string' || !ticker.trim())) {
     throw new TypeError('가격을 조회할 티커가 필요합니다.');
   }
+  if (data.meta?.price_redistribution_allowed !== true) throw new Error('가격 데이터 재배포 허가가 확인되지 않아 자동 가격 입력을 차단했습니다.');
   const months = realMonths(data);
   const matches = months.flatMap((value, index) => value === month ? [index] : []);
   if (matches.length !== 1) throw new RangeError('선택한 월의 실제 가격 관측치가 없습니다: ' + month);

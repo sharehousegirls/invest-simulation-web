@@ -324,3 +324,14 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 전체 `npm test`, Chromium 데스크톱/태블릿 및 실기기 검증: PR CI 확인 전 NOT RUN.
 - 범위 한계: 관측 데이터의 결측을 감사할 뿐 원본 가격 복구, 재배포 권한 부여, point-in-time 유니버스 제공 또는 과거 정확성 보장을 하지 않는다.
 - 다음 우선순위: PR CI 통과 여부 확인 및 병합 조건 검토. 가격 재배포 권한이 확인되지 않은 자동 가격 입력은 계속 차단한다.
+
+
+## CI 회귀 테스트 누락 보완 (2026-12-17)
+- 기준 main SHA: `9c400d42c18fdee3964829f414327e5ded79917b`.
+- 기능 브랜치: `chatgpt/ci-calendar-continuity-regression`.
+- PR: 생성 후 기록.
+- 감사 결과: `package.json`의 `npm test` 목록 중 `tests/backtest-calendar-continuity.mjs`가 기존 Actions workflow의 명시적 단계에서 누락되어 있었다. 나머지 package test 항목은 CI의 개별 단계로 실행되고 있었음.
+- 변경: `.github/workflows/deploy.yml`에 Historical Backtest 달력 연속성 회귀 테스트 단계를 추가한다.
+- 목적: 월간 데이터의 달력 공백을 압축해 계산하는 오류를 CI에서 계속 차단한다.
+- 검증: PR CI에서 테스트 단계 성공을 확인한다. 물리 PC/태블릿 실기기 검증은 NOT RUN.
+- 범위: 테스트 실행 누락만 보완하며 제품 코드·사용자 데이터·시크릿은 변경하지 않는다.

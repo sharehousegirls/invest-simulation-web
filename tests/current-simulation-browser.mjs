@@ -26,10 +26,10 @@ try {
     body: JSON.stringify({ AAA: [100, 101, 103] })
   }));
   await page.goto('http://127.0.0.1:4175/current-simulation.html');
+  await page.locator('#weights').fill('{"AAA":1}');
   await page.locator('#fill-initial-prices').click();
   await page.waitForFunction(() => document.querySelector('#initialPrices').value.includes('101'));
   assert.match(await page.locator('#message').textContent(), /Mock Market Data/);
-  await page.locator('#weights').fill('{"AAA":1}');
   await page.locator('#start').click();
   assert.match(await page.locator('#status').textContent(), /Mock Market Data/);
   assert.equal(await page.locator('#market').isDisabled(), true);

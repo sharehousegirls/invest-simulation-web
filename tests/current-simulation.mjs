@@ -7,13 +7,27 @@ const initial = createCurrentSimulation({
 });
 assert.equal(initial.cash, 2000);
 assert.equal(initial.history.length, 1);
-const feb = advanceCurrentSimulation(initial, { month: '2026-02', prices: { AAA: 110, BBB: 90 } });
+const feb = advanceCurrentSimulation(initial, { month: '2026-02', prices: { AAA: 110, BBB: 90 }, cashRate: 0 });
 assert.equal(initial.currentMonth, '2026-01', 'previous snapshots must remain immutable');
 assert.equal(feb.currentMonth, '2026-02');
 assert.equal(feb.currentValue, 10200);
 assert.equal(feb.history.length, 2);
 assert.throws(() => advanceCurrentSimulation(feb, { month: '2026-04', prices: { AAA: 110, BBB: 90 } }), /next calendar month/);
-assert.throws(() => advanceCurrentSimulation(feb, { month: '2026-03', prices: { AAA: 110 } }), error => error.code === 'MISSING_PRICE' && error.tickers.includes('BBB'));
+assert.throws(() => advanceCurrentSimulation(feb, { month: '2026-03', prices: { AAA: 110 }, cashRate: 0 }), error => error.code === 'MISSING_PRICE' && error.tickers.includes('BBB'));
+assert.throws(() => advanceCurrentSimulation(initial, { month: '2026-02', prices: { AAA: 110, BBB: 90 } }),
+  error => error.code === 'MISSING_CASH_RETURN', 'cash growth must not silently default to 0%');
+const assumedZeroCash = advanceCurrentSimulation(initial, {
+  month: '2026-02', prices: { AAA: 110, BBB: 90 }, cashRate: 0
+});
+assert.deepEqual(assumedZeroCash.history.at(-1).cashReturn, { status: 'assumed', monthlyRate: 0 });
+const fullyInvestedNoCash = createCurrentSimulation({
+  id: 'paper-no-cash', name: 'Fully invested', startMonth: '2026-01',
+  initialCapital: 10000, targetWeights: { AAA: 1 }, initialPrices: { AAA: 100 }
+});
+const noCashAdvance = advanceCurrentSimulation(fullyInvestedNoCash, {
+  month: '2026-02', prices: { AAA: 101 }
+});
+assert.deepEqual(noCashAdvance.history.at(-1).cashReturn, { status: 'not_applicable' });
 assert.equal(feb.currentMonth, '2026-02', 'missing data must not mutate the previous state');
 const rebalanced = rebalanceCurrentSimulation(feb, { month: '2026-02', prices: { AAA: 110, BBB: 90 }, targetWeights: { AAA: 0.6, BBB: 0.2 }, feeRate: 0.001 });
 assert.ok(rebalanced.currentValue < feb.currentValue);
@@ -43,6 +57,7 @@ const sourcedNext = advanceCurrentSimulation(sourced, {
 });
 assert.deepEqual(sourcedNext.history.at(-1).dataContext, monthlySource);
 assert.deepEqual(parseCurrentSimulation(serializeCurrentSimulation(sourcedNext)).history.at(-1).dataContext, monthlySource);
+assert.deepEqual(parseCurrentSimulation(serializeCurrentSimulation(sourcedNext)).history.at(-1).cashReturn, { status: 'not_applicable' });
 const badMonthlySource = JSON.parse(serializeCurrentSimulation(sourcedNext));
 badMonthlySource.history.at(-1).dataContext.priceMonth = '2026-11';
 assert.throws(() => parseCurrentSimulation(JSON.stringify(badMonthlySource)), /non-sequential/);

@@ -11,7 +11,8 @@ function setup({ returns, dates = [[2024, 1], [2024, 2]], holdings = { AAA: 1 } 
     P: {},
     SK: Object.keys(returns),
     ETF: [],
-    CASH: 'CASH'
+    CASH: 'CASH',
+    meta: {}
   });
 }
 
@@ -59,6 +60,7 @@ assert.throws(
 
 
 setup({ returns: { AAA: [0, 0.1, -0.05] }, dates: [[2024, 1], [2024, 2], [2024, 3]] });
+D.meta.risk_free_return = { status: 'available', frequency: 'monthly', source: 'test fixture', ticker: 'CASH' };
 D.R.CASH = [0, NaN, 0.01];
 const missingRiskFree = stats([1, 1.1, 1.0], 0);
 assert.equal(missingRiskFree.riskFreeAvailable, false, 'missing cash return data must not be assumed to be zero');
@@ -81,5 +83,13 @@ D.R.CASH = [0, -1.1, 0.01];
 const invalidRiskFree = stats([1, 1.1, 1.0], 0);
 assert.equal(invalidRiskFree.riskFreeAvailable, false, 'risk-free returns below -100% are invalid');
 assert.equal(invalidRiskFree.sharpe, null);
+
+
+D.meta = {};
+D.R.SHY = [0, 0.001, 0.001];
+const undocumentedProxy = stats([1, 1.1, 1.0], 0);
+assert.equal(undocumentedProxy.riskFreeAvailable, false, 'an ETF proxy must not be treated as a documented risk-free series');
+assert.equal(undocumentedProxy.sharpe, null);
+assert.match(undocumentedProxy.riskFreeReason, /No documented monthly risk-free return series/);
 
 console.log('historical backtest missing-return guard tests passed');

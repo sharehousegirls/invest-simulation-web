@@ -194,3 +194,13 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - PR/CI/병합/배포 SHA와 결과는 확인 후 이 항목에 추가한다.
 - 이전 PR #38 main push Workflow #133 (run ID 49535818623): test 및 deploy job 모두 SUCCESS, `actions/deploy-pages@v4` 완료.
 - 다음 우선순위: 한국 현금 자산 수익률의 데이터 정의 및 실제 출처/기준일 확인, 미국·한국 가격/재무 데이터 메타데이터와 point-in-time 한계 점검.
+
+
+## 시장별 무위험 수익률 데이터 계약 (2026-12-16)
+- 기능 브랜치: `chatgpt/explicit-risk-free-data-contract`
+- 목적: SHY(단기 국채 ETF) 또는 CASH(가정상 0%)를 출처가 확인된 무위험 수익률 시계열처럼 자동 사용하지 않는다.
+- 샤프지수는 시장 메타데이터에 `risk_free_return`의 status=available, frequency=monthly, source, ticker가 명시된 경우에만 계산한다. 그 외에는 null 및 데이터 부족 사유를 반환한다.
+- 테스트: 문서화된 월간 시계열의 0%, 양수, 결측, 무효값과 출처가 선언되지 않은 SHY 대용치 거부를 검증한다.
+- 기존 미국 SHY 및 한국 CASH 시계열의 경제적 의미는 변경하지 않는다. 실제 무위험 수익률 데이터가 확보되기 전까지 샤프지수는 계산 불가로 표시한다.
+- 날짜 배열의 한국 2007-02 → 2009-04 누락 구간은 별도 시계열 연속성 작업으로 남긴다.
+- PR/CI/병합/배포 결과는 검증 후 추가한다.

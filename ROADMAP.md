@@ -279,3 +279,15 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - main SHA 대상 Workflow #162 / run `49708799259`: test SUCCESS, deploy SUCCESS, `actions/deploy-pages@v4` SUCCESS. GitHub Pages 배포 완료.
 - 남은 blocker: 저장소의 US/KR 가격 메타데이터는 Yahoo Finance를 출처로 기록하지만 개별 데이터의 재배포 허가 증거가 없다. 따라서 자동 가격 입력은 현재 계속 차단된다. 라이선스가 확인된 공급원 또는 서면 허가가 확보되어야 활성화할 수 있다. 한국 가격 데이터의 2007-02 → 2009-04 달력 공백도 원본 관측치와 재배포 권한이 확보되지 않아 미복구 상태이며, 해당 구간 Historical Backtest는 연속성 검사로 거부한다.
 - 다음 우선순위: 데이터 권한이 확인된 원본 가격 데이터 확보 전까지 자동 입력·데이터 복구를 임의로 구현하지 않는다. 확보 후 전체 유니버스의 상장폐지 종목·시점별 구성·가격/재무 결측 범위와 배열 정렬을 검증한다. 그 외 1단계/2단계 미완료 항목을 먼저 확인한다.
+
+
+## Current Strategy Simulation 현금 수익률 가정 명시 (2026-12-16)
+- 기준 main SHA: `63d614240443f14a234324b4432cb8eae48bab19`.
+- 기능 브랜치: `chatgpt/explicit-cash-return-assumption`.
+- 문제: 기존 원장 엔진과 화면이 현금 월간 수익률을 입력하지 않아도 기본값 0%로 처리했다. 이는 데이터 부족과 사용자가 명시적으로 가정한 0%를 구분하지 못했다.
+- 변경: 현금 잔액이 남은 상태에서 다음 달을 반영하려면 월간 현금 수익률을 반드시 명시하도록 했다. 0%도 사용자가 직접 입력한 경우에만 적용한다. 현금 잔액이 0이면 현금 수익률은 적용 대상이 아니며 `not_applicable`로 기록한다.
+- 원장 이력, 화면 표, CSV에 현금 수익률 상태와 명시적 가정값을 보존한다. 과거 스냅샷의 기존 필드는 제거하지 않고, 이전 형식의 이력은 `기록 없음`으로 표시한다.
+- 테스트 추가: 현금 수익률 누락 거부, 명시적 0% 가정, 현금 없는 포트폴리오의 비적용 상태, CSV 상태/가정값 출력.
+- 검증 상태: 구현 완료, PR CI 대기. 로컬 실행 NOT RUN. 실제 PC/태블릿 기기 검증 NOT RUN.
+- 변경 파일: `current-simulation.html`, `js/current-simulation.js`, `js/current-simulation-ui.js`, `js/current-simulation-export.js`, `tests/current-simulation.mjs`, `tests/current-simulation-export.mjs`.
+- 다음 우선순위: PR CI 결과 확인 후, 1단계 핵심 기능의 미완료 항목과 2단계 안정화 테스트를 다시 감사한다. 데이터 재배포 권한이 확인되지 않은 자동 가격 입력은 계속 차단한다.

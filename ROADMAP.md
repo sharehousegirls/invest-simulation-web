@@ -308,3 +308,5 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 회귀 테스트: 중복·빈 티커·공백 티커 거부와 기존 정상 조회/결측/시장/출처/갱신일 검증을 유지한다.
 - PR 및 CI 결과는 확인 후 기록한다. 로컬 실행 및 실기기 검증은 수행 전까지 NOT RUN.
 - 다음 우선순위: 재배포 권한이 확인된 월간 가격 공급원 확보 여부, 전체 후보의 데이터 결측/상장폐지 범위, Current Simulation 전략 자동 실행과 통합 안정화.
+
+- PR #50: https://github.com/sharehousegirls/invest-simulation-web/pull/50. CI run `49792146863` (`https://github.com/sharehousegirls/invest-simulation-web/actions/runs/49792146863`)는 확인 시점에 `in_progress`; test job은 setup 및 데이터 파이프라인·전략 smoke·기업 발굴·구문 검사까지 PASS했고 브라우저 런타임 설치 완료, 나머지 테스트는 terminal 결과 대기. 병합하지 않음.

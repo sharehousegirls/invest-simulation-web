@@ -11,7 +11,7 @@ const meta = {
 const px = { AAA: [100, 110, 121, 133.1] };
 loadFromObject({ meta, px }, 'kr');
 
-// A historical interval crossing the missing 23 calendar months must not
+// A historical interval crossing the missing 25 calendar months must not
 // compress a multi-year price change into a single monthly observation.
 assert.throws(
   () => run(() => ({ AAA: 1 }), 0, 3, 1, 0),

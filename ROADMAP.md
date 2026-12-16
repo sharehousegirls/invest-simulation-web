@@ -288,7 +288,11 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 변경: 현금 잔액이 남은 상태에서 다음 달을 반영하려면 월간 현금 수익률을 반드시 명시하도록 했다. 0%도 사용자가 직접 입력한 경우에만 적용한다. 현금 잔액이 0이면 현금 수익률은 적용 대상이 아니며 `not_applicable`로 기록한다.
 - 원장 이력, 화면 표, CSV에 현금 수익률 상태와 명시적 가정값을 보존한다. 과거 스냅샷의 기존 필드는 제거하지 않고, 이전 형식의 이력은 `기록 없음`으로 표시한다.
 - 테스트 추가: 현금 수익률 누락 거부, 명시적 0% 가정, 현금 없는 포트폴리오의 비적용 상태, CSV 상태/가정값 출력.
-- 검증 상태: 구현 완료, PR CI 대기. 로컬 실행 NOT RUN. 실제 PC/태블릿 기기 검증 NOT RUN.
+- PR #48: https://github.com/sharehousegirls/invest-simulation-web/pull/48. 기능 브랜치 `chatgpt/explicit-cash-return-assumption`, head `0df6f5c1a7ec3ec153d791b260bee49b2768289f`.
+- PR CI run `49759103686`: SUCCESS. Python 데이터 파이프라인, 전략 smoke, 기업 발굴, JS 구문, 저장 필터/CSV, 전체 유니버스 정책, 스냅샷, 후보 제외 감사, Current Simulation 원장·CSV·저장·전략 전달·가격 데이터, Historical Backtest 결측 수익률, 가격 이상치, Chromium 데스크톱/태블릿 회귀 모두 PASS. 첫 run `49758889448`은 화면 열 순서 변경을 반영하지 않은 브라우저 assertion으로 실패했으며, 테스트 인덱스 수정 후 재실행 PASS.
+- 실제 Squash Merge: `merged=true`, merge SHA / main SHA `59ba3fbe5ee1d0ef2d27d2afc0920a8f9993e97e`. 기능 브랜치는 원격 보존.
+- main push Workflow #165 / run `49759369890`: test SUCCESS, deploy SUCCESS, `actions/deploy-pages@v4` SUCCESS. GitHub Pages에 위 main SHA 배포 완료.
+- 로컬 실행 NOT RUN. CI Chromium 데스크톱/태블릿 뷰포트 PASS. 물리 PC/태블릿 실기기 검증 NOT RUN.
 - 변경 파일: `current-simulation.html`, `js/current-simulation.js`, `js/current-simulation-ui.js`, `js/current-simulation-export.js`, `tests/current-simulation.mjs`, `tests/current-simulation-export.mjs`.
 - 다음 우선순위: PR CI 결과 확인 후, 1단계 핵심 기능의 미완료 항목과 2단계 안정화 테스트를 다시 감사한다. 데이터 재배포 권한이 확인되지 않은 자동 가격 입력은 계속 차단한다.
 

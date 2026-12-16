@@ -224,3 +224,12 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 실패 원인: 실패한 deploy job만 같은 workflow run에서 재실행하면 첫 시도의 아티팩트가 남아 중복된다. 이 run의 deploy job은 추가 재실행하지 않는다. 새 workflow run에서 새 아티팩트 1개를 생성해 재검증한다.
 - 현재 배포 상태: NOT DEPLOYED / 배포 성공 확인 전. Pages 사이트 업데이트를 주장하지 않는다.
 - 다음 우선순위: 새 main push workflow의 단일 Pages 아티팩트 업로드 및 `actions/deploy-pages@v4` 성공 확인. 그 다음 한국 가격 날짜 공백의 원본 데이터 복구 가능성과 가격·재무 배열 정렬을 조사한다.
+
+
+## Pages 배포 재검증 및 PR #42 기록 (2026-12-16)
+- PR #42: `chatgpt/record-pr40-pr41-validation-and-pages-retry`, head `474d9debec3596f2cf01106baee62f355f21a151`, CI Workflow #142 / run `49680422075` PASS, 문서 전용 변경, squash merge SHA `0a489190560a1890d044e9cd08ee3320e6f09a7a`.
+- PR #42의 원격 기능 브랜치는 보존한다.
+- PR #42 병합 커밋 SHA `0a489190560a1890d044e9cd08ee3320e6f09a7a` 대상 main push Workflow #143 / run `49680605241`: test job SUCCESS, deploy job SUCCESS, `actions/deploy-pages@v4` SUCCESS.
+- Pages 아티팩트 업로드 및 배포가 동일한 새 workflow run에서 성공했다. 앞선 Workflow #141의 아티팩트 중복 오류는 새 run으로 우회되어 해결됐다.
+- 배포 상태: DEPLOYED. GitHub Pages 라이브 사이트에 main SHA `0a489190560a1890d044e9cd08ee3320e6f09a7a`의 산출물 배포 완료.
+- 다음 우선순위: 한국 월간 가격 데이터의 실제 누락 구간 복구 가능성을 조사하고, 원본 공급원·기준일·갱신일·배열 정렬을 확인한다. 그 후 Current Strategy Simulation의 실제 가격 데이터 연결과 1단계 미완료 항목을 계속 진행한다.

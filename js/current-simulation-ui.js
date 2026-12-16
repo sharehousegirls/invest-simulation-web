@@ -79,7 +79,7 @@ $('fill-next-prices').addEventListener('click', async () => {
     if (!state) throw new Error('먼저 가상 시뮬레이션을 시작해 주세요.');
     const data = await ensureMarketData();
     if ($('nextMonth').value !== nextCalendarMonth(state.currentMonth)) throw new Error('다음 달은 ' + nextCalendarMonth(state.currentMonth) + '이어야 합니다.');
-    if (state.dataContext?.market && state.dataContext.market !== $('market').value) throw new Error('시뮬레이션 시작 시장과 다른 시장의 가격은 사용할 수 없습니다.');
+    const stateMarket = state.dataContext?.market || state.history.at(-1)?.dataContext?.market;\n    if (stateMarket && stateMarket !== $('market').value) throw new Error('시뮬레이션 시작 시장과 다른 시장의 가격은 사용할 수 없습니다.');
     const tickers = Object.keys(state.positions);
     const result = resolveMonthlyMarketPrices(data, { market: $('market').value, month: $('nextMonth').value, tickers });
     $('nextPrices').value = JSON.stringify(result.prices, null, 2);
@@ -151,7 +151,7 @@ $('advance').addEventListener('click', () => {
 });
 $('export').addEventListener('click',()=>{ if(state) download('current-simulation-'+state.id+'.json',serializeCurrentSimulation(state),'application/json'); });
 $('csv').addEventListener('click',()=>{ try { if(state) download('current-simulation-'+state.id+'.csv',currentSimulationCsv(state.history),'text/csv;charset=utf-8'); } catch(e) { $('message').textContent='CSV 내보내기 실패: '+e.message; } });
-$('restore').addEventListener('click',()=>{try{state=parseCurrentSimulation($('snapshot').value);if(state.dataContext?.market)$('market').value=state.dataContext.market;marketDataMarket=null;$('message').textContent='스냅샷을 복원했습니다.';persist();render();}catch(e){$('message').textContent='복원 실패: '+e.message;}});
+$('restore').addEventListener('click',()=>{try{state=parseCurrentSimulation($('snapshot').value);if(state.dataContext?.market || state.history.at(-1)?.dataContext?.market)$('market').value=state.dataContext?.market || state.history.at(-1).dataContext.market;marketDataMarket=null;$('message').textContent='스냅샷을 복원했습니다.';persist();render();}catch(e){$('message').textContent='복원 실패: '+e.message;}});
 try {
   state = loadCurrentSimulation(window.localStorage);
   if (state) { if(state.dataContext?.market)$('market').value=state.dataContext.market; $('message').textContent = '이 브라우저에 저장된 마지막 시뮬레이션을 복원했습니다.'; }

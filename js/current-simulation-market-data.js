@@ -30,8 +30,11 @@ export function resolveMonthlyMarketPrices(data, { market, month, tickers }) {
     throw new TypeError('선택한 시장과 실제 가격 데이터 시장이 일치하지 않습니다.');
   }
   if (!validMonth(month)) throw new TypeError('기준 월은 YYYY-MM 형식이어야 합니다.');
-  if (!Array.isArray(tickers) || !tickers.length || tickers.some(ticker => typeof ticker !== 'string' || !ticker.trim())) {
-    throw new TypeError('가격을 조회할 티커가 필요합니다.');
+  if (!Array.isArray(tickers) || !tickers.length || tickers.some(ticker => typeof ticker !== 'string' || !ticker.trim() || ticker !== ticker.trim())) {
+    throw new TypeError('가격 조회 티커는 공백이 없는 비어 있지 않은 문자열이어야 합니다.');
+  }
+  if (new Set(tickers).size !== tickers.length) {
+    throw new TypeError('중복 티커가 포함되어 있습니다. 각 티커를 한 번씩만 입력하세요.');
   }
   if (data.meta?.price_redistribution_allowed !== true) throw new Error('가격 데이터 재배포 허가가 확인되지 않아 자동 가격 입력을 차단했습니다.');
   const months = realMonths(data);
@@ -40,7 +43,7 @@ export function resolveMonthlyMarketPrices(data, { market, month, tickers }) {
   const index = matches[0];
   const prices = {};
   const missing = [];
-  for (const ticker of [...new Set(tickers)]) {
+  for (const ticker of tickers) {
     const series = data.P?.[ticker];
     const price = Array.isArray(series) ? series[index] : null;
     if (!positive(price)) missing.push(ticker);

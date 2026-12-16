@@ -10,6 +10,9 @@ const data = {
 assert.equal(latestMarketMonth(data), '2026-11');
 const resolved = resolveMonthlyMarketPrices(data, { market: 'us', month: '2026-11', tickers: ['AAA', 'BBB'] });
 assert.deepEqual(resolved.prices, { AAA: 11, BBB: 21 });
+assert.throws(() => resolveMonthlyMarketPrices(data, { market: 'us', month: '2026-11', tickers: ['AAA', 'AAA'] }), /중복 티커/);
+assert.throws(() => resolveMonthlyMarketPrices(data, { market: 'us', month: '2026-11', tickers: [' AAA'] }), /공백이 없는/);
+assert.throws(() => resolveMonthlyMarketPrices(data, { market: 'us', month: '2026-11', tickers: [''] }), /공백이 없는/);
 assert.deepEqual(resolved.dataContext, {
   market: 'us', source: 'Licensed test fixture', dataUpdated: '2026-12-11', priceMonth: '2026-11'
 });

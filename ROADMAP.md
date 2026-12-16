@@ -298,3 +298,13 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 
 - PR #48 1차 CI run `49758889448`: 핵심 로직·CSV·저장·전략 전달·가격 데이터 테스트 PASS. Current Simulation 브라우저 회귀에서 새 현금 수익률 표 열 추가 후 기존 가격 출처 열 인덱스가 변경된 테스트 assertion이 실패했다(테스트 자체의 열 인덱스 불일치).
 - 수정: `tests/current-simulation-browser.mjs`에서 현금 수익률 열의 '현금 없음' 표시를 검증하고 가격 출처 열 인덱스를 갱신했다. 수정 head 기준 새 CI run에서 전체 검증을 다시 수행한다.
+
+
+## Current Simulation 티커 입력 무결성 (2026-12-16)
+- 기준 main SHA: `d27c2ebbb614f61c90467b3841b9d6e054106d72`.
+- 기능 브랜치: `chatgpt/reject-duplicate-simulation-tickers`.
+- 문제: 월간 가격 조회 함수가 중복 티커를 조용히 중복 제거하고, 앞뒤 공백이 포함된 티커도 허용했다. 호출자가 잘못된 후보 목록을 전달해도 입력 오류가 숨겨질 수 있었다.
+- 변경: 중복 티커, 빈 문자열, 앞뒤 공백이 있는 티커를 명시적으로 거부한다. 유효한 티커는 입력 순서를 그대로 보존한다.
+- 회귀 테스트: 중복·빈 티커·공백 티커 거부와 기존 정상 조회/결측/시장/출처/갱신일 검증을 유지한다.
+- PR 및 CI 결과는 확인 후 기록한다. 로컬 실행 및 실기기 검증은 수행 전까지 NOT RUN.
+- 다음 우선순위: 재배포 권한이 확인된 월간 가격 공급원 확보 여부, 전체 후보의 데이터 결측/상장폐지 범위, Current Simulation 전략 자동 실행과 통합 안정화.

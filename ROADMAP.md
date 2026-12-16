@@ -291,3 +291,6 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 검증 상태: 구현 완료, PR CI 대기. 로컬 실행 NOT RUN. 실제 PC/태블릿 기기 검증 NOT RUN.
 - 변경 파일: `current-simulation.html`, `js/current-simulation.js`, `js/current-simulation-ui.js`, `js/current-simulation-export.js`, `tests/current-simulation.mjs`, `tests/current-simulation-export.mjs`.
 - 다음 우선순위: PR CI 결과 확인 후, 1단계 핵심 기능의 미완료 항목과 2단계 안정화 테스트를 다시 감사한다. 데이터 재배포 권한이 확인되지 않은 자동 가격 입력은 계속 차단한다.
+
+- PR #48 1차 CI run `49758889448`: 핵심 로직·CSV·저장·전략 전달·가격 데이터 테스트 PASS. Current Simulation 브라우저 회귀에서 새 현금 수익률 표 열 추가 후 기존 가격 출처 열 인덱스가 변경된 테스트 assertion이 실패했다(테스트 자체의 열 인덱스 불일치).
+- 수정: `tests/current-simulation-browser.mjs`에서 현금 수익률 열의 '현금 없음' 표시를 검증하고 가격 출처 열 인덱스를 갱신했다. 수정 head 기준 새 CI run에서 전체 검증을 다시 수행한다.

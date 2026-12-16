@@ -310,3 +310,15 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 다음 우선순위: 재배포 권한이 확인된 월간 가격 공급원 확보 여부, 전체 후보의 데이터 결측/상장폐지 범위, Current Simulation 전략 자동 실행과 통합 안정화.
 
 - PR #50: https://github.com/sharehousegirls/invest-simulation-web/pull/50. 최초 run `49792146863`는 후속 커밋으로 취소됐으며, 최신 head `d8431a50a51146e12e992914ab98a429bc61873f`의 run `49792291766`는 `completed / success`. 데이터 파이프라인, 전략 smoke, 기업 발굴, 저장 필터·CSV, 유니버스, 스냅샷, 후보 제외 감사, Current Simulation 원장·CSV·저장·전략 연결·시장 가격, Historical Backtest 결측 수익률, 가격 이상치, Chromium 데스크톱/태블릿 브라우저 회귀 및 구문 검사가 모두 PASS. PR 이벤트의 deploy job SKIPPED는 정상. 로컬 실행 및 물리 PC/태블릿 실기기 검증은 NOT RUN.
+
+
+## 월간 데이터 커버리지 감사 (2026-12-17)
+- 기준 main SHA: `d0faa391ef4c32d6ca9a3529e22e0978f6ff1673`.
+- 기능 브랜치: `chatgpt/monthly-data-coverage-audit`.
+- 목적: 관측된 월 라벨 사이의 누락 달력 월과 티커별 가격 결측을 읽기 전용으로 집계해 데이터 공백을 0% 수익률이나 연속 월간 관측으로 오인하지 않도록 한다.
+- 구현: `js/monthly-data-audit.js`에 월간 날짜 형식·중복·정렬 검증, 누락 월 목록 및 티커별 비정상/결측 가격 월 집계를 추가한다. 원본 배열과 기존 사용자 데이터는 변경하지 않는다.
+- 테스트: `tests/monthly-data-audit.mjs`에서 한국 가격 데이터의 2007-02 → 2009-04 사이 25개월 공백, 티커별 결측/0 이하 가격, 중복·잘못된 월 라벨, 잘못된 시계열 타입을 검증한다.
+- 로컬 검증: `node tests/monthly-data-audit.mjs` PASS.
+- 전체 `npm test`, Chromium 데스크톱/태블릿 및 실기기 검증: PR CI 확인 전 NOT RUN.
+- 범위 한계: 관측 데이터의 결측을 감사할 뿐 원본 가격 복구, 재배포 권한 부여, point-in-time 유니버스 제공 또는 과거 정확성 보장을 하지 않는다.
+- 다음 우선순위: PR CI 통과 여부 확인 및 병합 조건 검토. 가격 재배포 권한이 확인되지 않은 자동 가격 입력은 계속 차단한다.

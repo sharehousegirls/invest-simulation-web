@@ -51,10 +51,18 @@ export function createCurrentSimulation({ id, name, startMonth, initialCapital, 
   return freeze(state);
 }
 
-export function advanceCurrentSimulation(previous, { month, prices, cashRate = 0, dataContext = null }) {
+export function advanceCurrentSimulation(previous, { month, prices, cashRate = null, dataContext = null }) {
   if (!previous || previous.schemaVersion !== 1 || previous.status !== 'active') throw new TypeError('active simulation state is required');
   if (!validMonth(month) || month !== nextMonth(previous.currentMonth)) throw new RangeError('only the next calendar month can be recorded');
-  if (!prices || typeof prices !== 'object' || !Number.isFinite(cashRate) || cashRate < -1) throw new TypeError('valid prices and cashRate are required');
+  if (!prices || typeof prices !== 'object') throw new TypeError('valid prices are required');
+  if (previous.cash > 0 && cashRate === null) {
+    const error = new Error('cash monthly return is missing; enter an explicit assumption, including 0% if cash earns no return');
+    error.code = 'MISSING_CASH_RETURN';
+    throw error;
+  }
+  if (cashRate !== null && (!Number.isFinite(cashRate) || cashRate < -1)) {
+    throw new TypeError('cashRate must be an explicit finite monthly return greater than or equal to -100%');
+  }
   if (dataContext !== null && !validDataContext(dataContext, month)) throw new TypeError('invalid data context for monthly prices');
   const missing = Object.keys(previous.positions).filter(ticker => !finitePositive(prices[ticker]));
   if (missing.length) {
@@ -65,13 +73,14 @@ export function advanceCurrentSimulation(previous, { month, prices, cashRate = 0
   }
   const next = clone(previous);
   for (const [ticker, position] of Object.entries(next.positions)) position.lastPrice = prices[ticker];
-  next.cash *= 1 + cashRate;
+  const cashReturn = previous.cash > 0 ? { status: 'assumed', monthlyRate: cashRate } : { status: 'not_applicable' };
+  next.cash *= 1 + (cashRate ?? 0);
   const investedValue = Object.values(next.positions).reduce((sum, position) => sum + position.shares * position.lastPrice, 0);
   next.currentValue = investedValue + next.cash;
   const priorValue = previous.currentValue;
   const periodReturn = priorValue > 0 ? next.currentValue / priorValue - 1 : null;
   next.currentMonth = month;
-  next.history.push({ month, value: next.currentValue, return: periodReturn, cash: next.cash, fees: 0,
+  next.history.push({ month, value: next.currentValue, return: periodReturn, cash: next.cash, fees: 0, cashReturn,
     ...(dataContext ? { dataContext: clone(dataContext) } : {}) });
   return freeze(next);
 }
@@ -181,7 +190,10 @@ export function parseCurrentSimulation(serialized) {
     if (!isRecord(row) || row.month !== expectedMonth || !positive(row.value) ||
         !nonNegative(row.cash) || !nonNegative(row.fees) ||
         !(row.return === null || (Number.isFinite(row.return) && row.return > -1)) ||
-        (row.dataContext !== undefined && !validDataContext(row.dataContext, row.month))) {
+        (row.dataContext !== undefined && !validDataContext(row.dataContext, row.month)) ||
+        (row.cashReturn !== undefined && (!isRecord(row.cashReturn) ||
+          (row.cashReturn.status === 'not_applicable' ? Object.hasOwn(row.cashReturn, 'monthlyRate') :
+            row.cashReturn.status === 'assumed' ? (!Number.isFinite(row.cashReturn.monthlyRate) || row.cashReturn.monthlyRate < -1) : true)))) {
       throw new TypeError('invalid or non-sequential history row at index ' + index);
     }
     expectedMonth = nextMonth(expectedMonth);

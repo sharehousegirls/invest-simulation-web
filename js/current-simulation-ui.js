@@ -33,7 +33,8 @@ function render() {
   if (state) for (const row of state.history) {
     const tr = document.createElement('tr');
     const source = row.dataContext ? row.dataContext.source + (row.dataContext.dataUpdated ? ' · ' + row.dataContext.dataUpdated : ' · 갱신일 미제공') : '수동 입력/출처 미기록';
-    for (const value of [row.month, money(row.value), row.return == null ? '—' : (row.return*100).toFixed(2)+'%', money(row.cash), money(row.fees || 0), source]) {
+    const cashReturn = row.cashReturn?.status === 'assumed' ? '가정 ' + (row.cashReturn.monthlyRate*100).toFixed(2) + '%' : row.cashReturn?.status === 'not_applicable' ? '현금 없음' : '기록 없음';
+    for (const value of [row.month, money(row.value), row.return == null ? '—' : (row.return*100).toFixed(2)+'%', money(row.cash), cashReturn, money(row.fees || 0), source]) {
       const td = document.createElement('td'); td.textContent = value; tr.append(td);
     }
     body.append(tr);
@@ -145,7 +146,9 @@ $('advance').addEventListener('click', () => {
       window.nextSimulationDataContext.market === $('market').value &&
       window.nextSimulationDataContext.priceMonth === month
       ? window.nextSimulationDataContext : manualContext(month);
-    state=advanceCurrentSimulation(state,{month,prices:json('nextPrices'),cashRate:Number($('cashRate').value)/100,dataContext:context});
+    const cashRateText = $('cashRate').value.trim();
+    const cashRate = cashRateText === '' ? null : Number(cashRateText) / 100;
+    state=advanceCurrentSimulation(state,{month,prices:json('nextPrices'),cashRate,dataContext:context});
     window.nextSimulationDataContext = null;
     $('message').textContent='다음 월의 가격과 출처 상태를 원장에 반영했습니다.'; persist(); render();
   } catch(e) { $('message').textContent=e.message + (e.tickers ? ' · 누락: '+e.tickers.join(', ') : ''); }

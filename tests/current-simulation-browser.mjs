@@ -39,7 +39,8 @@ try {
   await page.waitForFunction(() => document.querySelector('#nextPrices').value.includes('103'));
   await page.locator('#advance').click();
   await page.waitForFunction(() => document.querySelectorAll('#history tr').length === 2);
-  assert.match(await page.locator('#history tr').nth(1).locator('td').nth(5).textContent(), /Mock Market Data/);
+  assert.equal(await page.locator('#history tr').nth(1).locator('td').nth(4).textContent(), '현금 없음');
+  assert.match(await page.locator('#history tr').nth(1).locator('td').nth(6).textContent(), /Mock Market Data/);
 
   await page.setViewportSize({ width: 820, height: 1180 });
   const tablet = await page.evaluate(() => ({

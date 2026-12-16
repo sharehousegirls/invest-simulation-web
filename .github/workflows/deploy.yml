@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -120,5 +121,25 @@ jobs:
           grep -c "?v=$V" _site/index.html _site/companies.html _site/current-simulation.html _site/js/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
+      - name: Wait for Pages artifact metadata
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const attempts = 12;
+            for (let attempt = 1; attempt <= attempts; attempt += 1) {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: context.runId
+              });
+              const artifact = data.artifacts.find(item => item.name === 'github-pages' && !item.expired);
+              if (artifact) {
+                core.info(`Pages artifact visible: ${artifact.id} (${artifact.size_in_bytes} bytes)`);
+                return;
+              }
+              core.info(`Pages artifact not visible yet (${attempt}/${attempts}); waiting 5 seconds.`);
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+            throw new Error('Pages artifact upload completed but the workflow-run artifact API did not expose it within 60 seconds.');
       - id: deployment
         uses: actions/deploy-pages@v4

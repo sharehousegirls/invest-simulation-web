@@ -40,9 +40,26 @@ export const rankOf = (f, t) => {
   return r;
 };
 
+function assertContinuousMonthlyRange(start, end) {
+  for (let t = start; t < end; t++) {
+    const previous = D.dates?.[t];
+    const current = D.dates?.[t + 1];
+    const valid = date => Array.isArray(date) && Number.isInteger(date[0]) && Number.isInteger(date[1]) && date[1] >= 1 && date[1] <= 12;
+    if (!valid(previous) || !valid(current)) {
+      throw new RangeError(`Historical backtest requires valid calendar-month dates at indexes ${t} and ${t + 1}`);
+    }
+    const monthDelta = (current[0] - previous[0]) * 12 + current[1] - previous[1];
+    if (monthDelta !== 1) {
+      const label = date => `${date[0]}-${String(date[1]).padStart(2, '0')}`;
+      throw new RangeError(`Historical backtest cannot cross a calendar-month gap: ${label(previous)} → ${label(current)} (expected one month)`);
+    }
+  }
+}
+
 // wf(t) → {자산: 비중}. s~e 구간을 월 단위로 돌린다. reb: 리밸런싱 주기(개월)
 // fee: 숫자면 거래금액 대비 비율, {per, size, slip}이면 거래 1건당 고정 금액(per) ÷ 그때 계좌 평가액(size × 누적 배수) + 체결 손실 비율(slip)
 export function run(wf, s, e, reb, fee, log = null) {
+  assertContinuousMonthlyRange(s, e);
   let w = {}, v = 1;
   const eq = [1];
   for (let t = s; t < e; t++) {

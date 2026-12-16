@@ -268,3 +268,14 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 남은 blocker: Yahoo Finance 데이터 재배포 권한 또는 대체 라이선스가 확인된 데이터 공급원 필요. 권한이 확인되기 전 자동 가격 입력은 계속 차단한다.
 - 다음 우선순위: 라이선스가 확인된 월간 가격 공급원을 확보한 뒤 Current Strategy Simulation 자동 입력을 활성화하고, 이후 전체 후보 종목과 상장폐지·결측 데이터 범위를 검증한다.
 - 근거: Yahoo Terms of Service https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html (콘텐츠 재사용 및 배포 제한). 본 기록은 저장 데이터에 대한 개별 라이선스 허가를 의미하지 않는다.
+
+
+
+## PR #46 병합 및 Current Simulation 월간 가격 연결 검증 (2026-12-16)
+- PR #46: `chatgpt/current-simulation-market-price-input`, head `5c2aaf2ed0406c2039d4aef2c9082cb12cef1eb0`.
+- 기능 범위: 기존 US/KR 월간 데이터 로더를 Current Strategy Simulation에 연결하고, 시작/다음 월 가격의 시장·기준월·티커 유효성·날짜 순서·출처·갱신일을 검증한다. 출처 메타데이터가 월간 가격 재배포 허가를 명시하지 않으면 자동 입력을 fail-closed로 차단한다. 원장 및 CSV에 출처 문맥을 보존한다.
+- PR Workflow #161 / run `49708635401`: completed / SUCCESS. 전체 필수 Node/Python 회귀, 저장 필터·CSV, 전체 유니버스 정책, 스냅샷, 후보 제외 감사, Current Simulation 원장·CSV·저장·전략 전달·시장 가격, Historical Backtest 결측 수익률, 가격 이상치, Chromium 데스크톱/태블릿 뷰포트 테스트 모두 PASS. 물리 PC/태블릿 실기기 검증 NOT RUN.
+- 실제 Squash Merge: `merged=true`; merge SHA / main SHA `fc0ff95e909f4c364a2ec20a95099dff486a409f`. 기능 브랜치는 원격 보존.
+- main SHA 대상 Workflow #162 / run `49708799259`: test SUCCESS, deploy SUCCESS, `actions/deploy-pages@v4` SUCCESS. GitHub Pages 배포 완료.
+- 남은 blocker: 저장소의 US/KR 가격 메타데이터는 Yahoo Finance를 출처로 기록하지만 개별 데이터의 재배포 허가 증거가 없다. 따라서 자동 가격 입력은 현재 계속 차단된다. 라이선스가 확인된 공급원 또는 서면 허가가 확보되어야 활성화할 수 있다. 한국 가격 데이터의 2007-02 → 2009-04 달력 공백도 원본 관측치와 재배포 권한이 확보되지 않아 미복구 상태이며, 해당 구간 Historical Backtest는 연속성 검사로 거부한다.
+- 다음 우선순위: 데이터 권한이 확인된 원본 가격 데이터 확보 전까지 자동 입력·데이터 복구를 임의로 구현하지 않는다. 확보 후 전체 유니버스의 상장폐지 종목·시점별 구성·가격/재무 결측 범위와 배열 정렬을 검증한다. 그 외 1단계/2단계 미완료 항목을 먼저 확인한다.

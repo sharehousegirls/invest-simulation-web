@@ -13,7 +13,7 @@ export function currentSimulationCsv(history) {
     const context = row.dataContext;
     if (context !== undefined && (!context || !['us', 'kr'].includes(context.market) ||
         typeof context.source !== 'string' || !context.source.trim() || context.priceMonth !== row.month ||
-        !(context.dataUpdated === null || (typeof context.dataUpdated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(context.dataUpdated)))) {
+        !(context.dataUpdated === null || (typeof context.dataUpdated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(context.dataUpdated))))) {
       throw new TypeError('invalid price source context');
     }
     return [row.month, row.value, row.return ?? '', row.cash, fees,

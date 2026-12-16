@@ -259,11 +259,11 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 
 
 ## Current Strategy Simulation 실제 월간 가격 연결 및 출처 원장 (2026-12-16)
-- 기능 브랜치: \`chatgpt/current-simulation-market-price-input\`.
-- 실제 가격 조회는 \`data.js\`의 기존 US/KR 월간 데이터 로더를 사용한다. 선택 시장, 정확한 YYYY-MM, 티커별 유효 가격, 월 배열의 정렬·중복 여부를 확인하고 누락 가격은 부분 적용하지 않는다.
-- 실제 가격 자동 입력은 데이터 메타데이터에 \`price_redistribution_allowed: true\`가 명시된 경우에만 허용한다. 현재 US/KR 메타데이터의 출처는 Yahoo Finance이나 재배포 허가 플래그가 없어 자동 입력은 의도적으로 차단된다.
+- 기능 브랜치: `chatgpt/current-simulation-market-price-input`.
+- 실제 가격 조회는 `data.js`의 기존 US/KR 월간 데이터 로더를 사용한다. 선택 시장, 정확한 YYYY-MM, 티커별 유효 가격, 월 배열의 정렬·중복 여부를 확인하고 누락 가격은 부분 적용하지 않는다.
+- 실제 가격 자동 입력은 데이터 메타데이터에 `price_redistribution_allowed: true`가 명시된 경우에만 허용한다. 현재 US/KR 메타데이터의 출처는 Yahoo Finance이나 재배포 허가 플래그가 없어 자동 입력은 의도적으로 차단된다.
 - Yahoo의 공식 일반 약관은 서비스 콘텐츠 재사용·배포에 제한을 둔다. 현재 저장소의 Yahoo Finance 가격 파일에 대한 명시적 재배포 허가를 확인하지 못했으므로, 이 기능은 권한이 있는 공급원만 자동 사용하도록 fail-closed로 설계했다. 출처·기준월·갱신일은 JSON 원장과 CSV에 보존한다.
-- 수동 가격 입력은 허용하되 각 월 행을 \`수동 입력 (출처 미검증)\`으로 표시한다. 결측 월 보간, 미래 가격 생성, 실제 거래는 하지 않는다.
+- 수동 가격 입력은 허용하되 각 월 행을 `수동 입력 (출처 미검증)`으로 표시한다. 결측 월 보간, 미래 가격 생성, 실제 거래는 하지 않는다.
 - 테스트: 월 인덱스·중복·정렬·출처·갱신일·권한 플래그·티커 결측 단위 테스트, 원장 메타데이터 왕복 테스트, CSV 출처 열 테스트, Chromium 데스크톱/태블릿 뷰포트 테스트를 추가했다. 물리 PC/태블릿 실기기 검증은 별도이며 CI 뷰포트 테스트와 구분한다.
 - 남은 blocker: Yahoo Finance 데이터 재배포 권한 또는 대체 라이선스가 확인된 데이터 공급원 필요. 권한이 확인되기 전 자동 가격 입력은 계속 차단한다.
 - 다음 우선순위: 라이선스가 확인된 월간 가격 공급원을 확보한 뒤 Current Strategy Simulation 자동 입력을 활성화하고, 이후 전체 후보 종목과 상장폐지·결측 데이터 범위를 검증한다.

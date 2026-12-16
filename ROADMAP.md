@@ -245,3 +245,14 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 검증 상태: 저장소 데이터 확인 PASS, 공식 출처 범위 확인 PASS, 원본 누락 관측 복구 BLOCKED (공개 API 기간 부족 및 라이선스 증빙 부재), 코드 테스트 NOT RUN (문서 전용 조사).
 - 남은 조치: 2007~2009 구간을 포함하는 적법한 월간 원본 가격 파일과 이용·재배포 허가가 확보되기 전까지 이 구간을 사용하는 Historical Backtest는 계속 거부한다. 데이터 확보 시 날짜·가격·재무 배열 인덱스 정렬 및 상장/상폐 종목 범위를 함께 재검증한다.
 - 다음 우선순위: Current Strategy Simulation의 초기·월별 가격 입력을 실제 시장 데이터 로더와 연결하되, 기준월·출처·갱신일·결측 검증을 통과한 데이터만 사용한다. 자동으로 다음 달 가격을 만들어 내거나 미래 가격을 예측하지 않는다.
+
+
+## PR #44 병합 및 Pages 배포 검증 (2026-12-16)
+- PR #44: `chatgpt/document-kr-price-history-source-limit`, head SHA `aad69f8e014f498d44ba83d9f3afb89aaa2c4870`, 변경 파일 ROADMAP.md 1개.
+- PR Workflow #146 / run `49706732987`: completed / SUCCESS. Python 데이터 파이프라인, 전략 smoke, 기업 발굴, JS 구문, Chromium, PC·태블릿 브라우저 회귀, 저장 필터·CSV, 유니버스, 실행 스냅샷, 후보 제외 감사, Current Simulation 원장·CSV·저장·전략 연결, Historical Backtest 결측 수익률, 가격 이상치 감사 전 단계 PASS. PR 이벤트의 deploy job SKIPPED는 정상.
+- Diff 검토: 문서에 공식 출처 범위와 데이터 권한 미확인 사실만 추가. 코드·워크플로·API 키·시크릿 변경 없음.
+- 실제 Squash Merge: `merged=true`, merge SHA / main SHA `7b7c08866867dba7845293ebec1f6a9faab927a2`.
+- 기능 브랜치 `chatgpt/document-kr-price-history-source-limit`는 원격 보존.
+- main SHA `7b7c08866867dba7845293ebec1f6a9faab927a2` 대상 Workflow #147 / run `49706892183`: test SUCCESS, deploy SUCCESS, `actions/deploy-pages@v4` SUCCESS.
+- 배포 상태: DEPLOYED. GitHub Pages에 위 main SHA 산출물 배포 완료.
+- 다음 우선순위: Current Strategy Simulation의 실제 가격 입력 연결을 진행한다. 현재 월간 데이터만 허용하며, 출처·기준월·갱신일·결측을 검증하고 데이터 공백이 있으면 기록을 거부한다.

@@ -309,4 +309,4 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - PR 및 CI 결과는 확인 후 기록한다. 로컬 실행 및 실기기 검증은 수행 전까지 NOT RUN.
 - 다음 우선순위: 재배포 권한이 확인된 월간 가격 공급원 확보 여부, 전체 후보의 데이터 결측/상장폐지 범위, Current Simulation 전략 자동 실행과 통합 안정화.
 
-- PR #50: https://github.com/sharehousegirls/invest-simulation-web/pull/50. CI run `49792146863` (`https://github.com/sharehousegirls/invest-simulation-web/actions/runs/49792146863`)는 확인 시점에 `in_progress`; test job은 setup 및 데이터 파이프라인·전략 smoke·기업 발굴·구문 검사까지 PASS했고 브라우저 런타임 설치 완료, 나머지 테스트는 terminal 결과 대기. 병합하지 않음.
+- PR #50: https://github.com/sharehousegirls/invest-simulation-web/pull/50. 최초 run `49792146863`는 후속 커밋으로 취소됐으며, 최신 head `d8431a50a51146e12e992914ab98a429bc61873f`의 run `49792291766`는 `completed / success`. 데이터 파이프라인, 전략 smoke, 기업 발굴, 저장 필터·CSV, 유니버스, 스냅샷, 후보 제외 감사, Current Simulation 원장·CSV·저장·전략 연결·시장 가격, Historical Backtest 결측 수익률, 가격 이상치, Chromium 데스크톱/태블릿 브라우저 회귀 및 구문 검사가 모두 PASS. PR 이벤트의 deploy job SKIPPED는 정상. 로컬 실행 및 물리 PC/태블릿 실기기 검증은 NOT RUN.

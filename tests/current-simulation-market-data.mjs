@@ -18,7 +18,8 @@ assert.throws(() => resolveMonthlyMarketPrices(data, { market: 'kr', month: '202
 assert.throws(() => resolveMonthlyMarketPrices(data, { market: 'us', month: '2026-12', tickers: ['AAA'] }), /관측치가 없습니다/);
 assert.throws(() => resolveMonthlyMarketPrices(data, { market: 'us', month: '2026-11', tickers: ['MISSING'] }), error => error.code === 'MISSING_MARKET_PRICE' && error.tickers[0] === 'MISSING');
 assert.throws(() => resolveMonthlyMarketPrices({ ...data, dates: [[2026, 10], [2026, 10]] }, { market: 'us', month: '2026-10', tickers: ['AAA'] }), /중복되거나 정렬되지 않았습니다/);
-assert.throws(() => resolveMonthlyMarketPrices({ ...data, meta: { price_source: 'Yahoo Finance' } }, { market: 'us', month: '2026-11', tickers: ['AAA'] }), /재배포 허가가 확인되지 않아/);\nassert.throws(() => resolveMonthlyMarketPrices({ ...data, meta: { price_redistribution_allowed: true } }, { market: 'us', month: '2026-11', tickers: ['AAA'] }), /출처 메타데이터/);
+assert.throws(() => resolveMonthlyMarketPrices({ ...data, meta: { price_source: 'Yahoo Finance' } }, { market: 'us', month: '2026-11', tickers: ['AAA'] }), /재배포 허가가 확인되지 않아/);
+assert.throws(() => resolveMonthlyMarketPrices({ ...data, meta: { price_redistribution_allowed: true } }, { market: 'us', month: '2026-11', tickers: ['AAA'] }), /출처 메타데이터/);
 assert.throws(() => resolveMonthlyMarketPrices({ ...data, updated: 'yesterday' }, { market: 'us', month: '2026-11', tickers: ['AAA'] }), /갱신일 메타데이터/);
 assert.throws(() => latestMarketMonth({ ...data, source: 'sample' }), /실제 월간 가격 데이터/);
 console.log('current simulation market data tests passed');

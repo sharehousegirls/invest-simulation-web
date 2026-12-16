@@ -15,7 +15,7 @@ try {
     status: 200, contentType: 'application/json',
     body: JSON.stringify({
       updated: '2026-12-15',
-      meta: { price_source: 'Mock Market Data' },
+      meta: { price_source: 'Mock Market Data', price_redistribution_allowed: true },
       dates: ['2026-10', '2026-11', '2026-12'],
       assets: {},
       stocks: { AAA: { n: 'Example Co', s: 'Technology', u: 1 } }

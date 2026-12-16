@@ -11,6 +11,11 @@ let marketDataMarket = null;
 const money = n => new Intl.NumberFormat('ko-KR',{maximumFractionDigits:0}).format(n);
 const json = id => { try { return JSON.parse($(id).value); } catch { throw new Error($(id).labels?.[0]?.textContent + ' JSON 형식을 확인해 주세요.'); } };
 const manualContext = month => ({ market: $('market').value, source: '수동 입력 (출처 미검증)', dataUpdated: null, priceMonth: month });
+const nextCalendarMonth = month => {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return monthNumber === 12 ? String(year + 1).padStart(4, '0') + '-01' :
+    String(year).padStart(4, '0') + '-' + String(monthNumber + 1).padStart(2, '0');
+};
 function persist() {
   try { if (state) saveCurrentSimulation(window.localStorage, state); }
   catch { $('message').textContent += ' (브라우저 자동 저장은 실패했습니다. JSON 스냅샷을 별도로 저장해 주세요.)'; }
@@ -33,7 +38,7 @@ function render() {
     }
     body.append(tr);
   }
-  $('advance').disabled = !state; $('export').disabled = !state; $('csv').disabled = !state;
+  $('advance').disabled = !state; $('export').disabled = !state; $('csv').disabled = !state; $('market').disabled = !!state;
 }
 function download(name, content, type) {
   const url=URL.createObjectURL(new Blob([content],{type})), a=document.createElement('a');
@@ -73,6 +78,8 @@ $('fill-next-prices').addEventListener('click', async () => {
   try {
     if (!state) throw new Error('먼저 가상 시뮬레이션을 시작해 주세요.');
     const data = await ensureMarketData();
+    if ($('nextMonth').value !== nextCalendarMonth(state.currentMonth)) throw new Error('다음 달은 ' + nextCalendarMonth(state.currentMonth) + '이어야 합니다.');
+    if (state.dataContext?.market && state.dataContext.market !== $('market').value) throw new Error('시뮬레이션 시작 시장과 다른 시장의 가격은 사용할 수 없습니다.');
     const tickers = Object.keys(state.positions);
     const result = resolveMonthlyMarketPrices(data, { market: $('market').value, month: $('nextMonth').value, tickers });
     $('nextPrices').value = JSON.stringify(result.prices, null, 2);
@@ -90,6 +97,7 @@ $('load-strategy-handoff').addEventListener('click', () => {
     if (!handoff) throw new Error('전달된 백테스트 전략이 없습니다. 과거 백테스트에서 먼저 전략을 전달해 주세요.');
     $('name').value = handoff.strategyName;
     $('market').value = handoff.market;
+    marketDataMarket = null;
     $('startMonth').value = handoff.priceMonth;
     $('weights').value = JSON.stringify(handoff.targetWeights, null, 2);
     $('initialPrices').value = JSON.stringify(handoff.prices, null, 2);
@@ -143,10 +151,10 @@ $('advance').addEventListener('click', () => {
 });
 $('export').addEventListener('click',()=>{ if(state) download('current-simulation-'+state.id+'.json',serializeCurrentSimulation(state),'application/json'); });
 $('csv').addEventListener('click',()=>{ try { if(state) download('current-simulation-'+state.id+'.csv',currentSimulationCsv(state.history),'text/csv;charset=utf-8'); } catch(e) { $('message').textContent='CSV 내보내기 실패: '+e.message; } });
-$('restore').addEventListener('click',()=>{try{state=parseCurrentSimulation($('snapshot').value);$('message').textContent='스냅샷을 복원했습니다.';persist();render();}catch(e){$('message').textContent='복원 실패: '+e.message;}});
+$('restore').addEventListener('click',()=>{try{state=parseCurrentSimulation($('snapshot').value);if(state.dataContext?.market)$('market').value=state.dataContext.market;marketDataMarket=null;$('message').textContent='스냅샷을 복원했습니다.';persist();render();}catch(e){$('message').textContent='복원 실패: '+e.message;}});
 try {
   state = loadCurrentSimulation(window.localStorage);
-  if (state) $('message').textContent = '이 브라우저에 저장된 마지막 시뮬레이션을 복원했습니다.';
+  if (state) { if(state.dataContext?.market)$('market').value=state.dataContext.market; $('message').textContent = '이 브라우저에 저장된 마지막 시뮬레이션을 복원했습니다.'; }
 } catch {
   $('message').textContent = '자동 저장 데이터를 읽지 못했습니다. JSON 스냅샷으로 복원할 수 있습니다.';
 }

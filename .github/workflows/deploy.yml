@@ -79,6 +79,8 @@ jobs:
         run: node tests/backtest-missing-return.mjs
       - name: Source price anomaly audit regression test
         run: node tests/data-quality-anomalies.mjs
+      - name: Monthly data coverage audit regression test
+        run: node tests/monthly-data-audit.mjs
       - name: App JavaScript syntax check
         run: node --check js/app.js
 

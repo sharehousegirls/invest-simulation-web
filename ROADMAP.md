@@ -214,3 +214,13 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 테스트: 누락 구간 통과 거부, 양쪽 연속 구간 허용, 중복 월 및 잘못된 월 번호 거부. 신규 테스트 `tests/backtest-calendar-continuity.mjs`를 `npm test`에 등록.
 - 데이터 한계: 원본 가격 및 날짜를 임의 보간하거나 생성하지 않는다. 누락 월을 복구하려면 공급원에서 실제 관측을 확보하고 전체 가격·재무 배열의 인덱스 정렬을 함께 재구성해야 한다.
 - PR/CI/병합/배포 결과는 검증 후 기록한다.
+
+
+## PR #40·#41 병합 및 배포 검증 기록 (2026-12-16)
+- PR #40: `chatgpt/explicit-risk-free-data-contract`, head `57d6d325eb47997a2c2f7da8e1d02984a3aec549`, CI Workflow #137 / run `49646615269` PASS, squash merge SHA `45bea156b926019ee1dc834169bb2c26e71e0b7d`.
+- PR #41: `chatgpt/reject-backtests-across-calendar-gaps`, head `0873e7586f21d0fd9a4389914d02e9e8ae6153f6`, CI Workflow #140 / run `49679819003` PASS (데이터 파이프라인, 전체 로직/스냅샷/CSV 회귀, Chromium, PC·태블릿 브라우저 회귀 포함), squash merge SHA `e224abf2d7f74a9a5b493d9ce4bc9efcfe51a960`.
+- 두 기능 브랜치는 원격에 보존한다. PR #40의 main push Workflow #138은 cancelled였으므로 배포 성공으로 간주하지 않는다.
+- 최신 main SHA `e224abf2d7f74a9a5b493d9ce4bc9efcfe51a960` 대상 Workflow #141 / run `49679979186`: test job PASS. deploy job은 첫 시도에서 업로드 아티팩트 메타데이터 0건 오류, 동일 run의 job 재실행에서는 `github-pages` 이름 아티팩트 2건 중복 오류로 FAIL.
+- 실패 원인: 실패한 deploy job만 같은 workflow run에서 재실행하면 첫 시도의 아티팩트가 남아 중복된다. 이 run의 deploy job은 추가 재실행하지 않는다. 새 workflow run에서 새 아티팩트 1개를 생성해 재검증한다.
+- 현재 배포 상태: NOT DEPLOYED / 배포 성공 확인 전. Pages 사이트 업데이트를 주장하지 않는다.
+- 다음 우선순위: 새 main push workflow의 단일 Pages 아티팩트 업로드 및 `actions/deploy-pages@v4` 성공 확인. 그 다음 한국 가격 날짜 공백의 원본 데이터 복구 가능성과 가격·재무 배열 정렬을 조사한다.

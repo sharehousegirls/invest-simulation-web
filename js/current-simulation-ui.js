@@ -145,7 +145,9 @@ $('advance').addEventListener('click', () => {
       window.nextSimulationDataContext.market === $('market').value &&
       window.nextSimulationDataContext.priceMonth === month
       ? window.nextSimulationDataContext : manualContext(month);
-    state=advanceCurrentSimulation(state,{month,prices:json('nextPrices'),cashRate:Number($('cashRate').value)/100,dataContext:context});
+    const cashRateText = $('cashRate').value.trim();
+    const cashRate = cashRateText === '' ? null : Number(cashRateText) / 100;
+    state=advanceCurrentSimulation(state,{month,prices:json('nextPrices'),cashRate,dataContext:context});
     window.nextSimulationDataContext = null;
     $('message').textContent='다음 월의 가격과 출처 상태를 원장에 반영했습니다.'; persist(); render();
   } catch(e) { $('message').textContent=e.message + (e.tickers ? ' · 누락: '+e.tickers.join(', ') : ''); }

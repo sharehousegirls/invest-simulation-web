@@ -315,6 +315,8 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 ## 월간 데이터 커버리지 감사 (2026-12-17)
 - 기준 main SHA: `d0faa391ef4c32d6ca9a3529e22e0978f6ff1673`.
 - 기능 브랜치: `chatgpt/monthly-data-coverage-audit`.
+- PR: [#51](https://github.com/sharehousegirls/invest-simulation-web/pull/51).
+- 현재 기능 브랜치 head: `e3fa092679fb865e541054ada477140d90a53317` (최신 CI 재실행 대기).
 - 목적: 관측된 월 라벨 사이의 누락 달력 월과 티커별 가격 결측을 읽기 전용으로 집계해 데이터 공백을 0% 수익률이나 연속 월간 관측으로 오인하지 않도록 한다.
 - 구현: `js/monthly-data-audit.js`에 월간 날짜 형식·중복·정렬 검증, 누락 월 목록 및 티커별 비정상/결측 가격 월 집계를 추가한다. 원본 배열과 기존 사용자 데이터는 변경하지 않는다.
 - 테스트: `tests/monthly-data-audit.mjs`에서 한국 가격 데이터의 2007-02 → 2009-04 사이 25개월 공백, 티커별 결측/0 이하 가격, 중복·잘못된 월 라벨, 잘못된 시계열 타입을 검증한다.

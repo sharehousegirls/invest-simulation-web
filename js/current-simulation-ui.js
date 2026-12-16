@@ -56,7 +56,7 @@ async function ensureMarketData() {
     marketDataMarket = market;
   }
   $('market-data-status').textContent = D.market.toUpperCase() + ' · ' + D.meta.price_source +
-    ' · 갱신 ' + (D.updated || '미제공') + ' · 최신 가격 월 ' + latestMarketMonth(D);
+    ' · 갱신 ' + (D.updated || '미제공') + ' · 최신 가격 월 ' + latestMarketMonth(D) + ' · 재배포 허가 ' + (D.meta.price_redistribution_allowed === true ? '확인됨' : '미확인');
   return D;
 }
 $('fill-initial-prices').addEventListener('click', async () => {

@@ -40,3 +40,16 @@
 - 변경 파일은 `js/run-snapshot.js`, `tests/run-snapshot.mjs` 두 개뿐이며 API 키·시크릿·설정·사용자 데이터는 변경하지 않았다.
 - 남은 핵심 과제: point-in-time 상장/상폐 유니버스 데이터, 전체 전략별 후보 제외 사유의 실제 범위, Yahoo Finance 가격 재배포 권한, 한국 월간 가격의 2007-02 → 2009-04 25개월 공백. 데이터 원본·권한이 확인되지 않은 과거 관측치 생성이나 자동 가격 재배포는 하지 않는다.
 - 다음 우선순위: 1단계 핵심 기능의 point-in-time 유니버스와 전체 전략 후보 감사 범위를 계속 확인한다. 데이터 권한 blocker는 BLOCKED로 유지하고 2단계 통합·안정화 검증을 병행한다.
+
+
+## 2026-12-17 — Minimum market-cap filter rejects missing values
+
+- Baseline main SHA: `d15d72baf32b1c28fa38e7ec59a8fef5235f0e03`.
+- Feature branch: `chatgpt/reject-missing-market-cap`.
+- Scope: make a positive minimum market-cap threshold fail closed when the point-in-time market-cap observation is missing or invalid.
+- Implementation: `bigEnough()` now requires a finite market-cap value at or above `D.MINCAP` whenever the threshold is positive. Candidate exclusion audit distinguishes `market-cap-missing-or-invalid` from `below-minimum-market-cap`.
+- Tests: add regression coverage for missing cap, below-threshold cap, and reason-code distinction in `tests/candidate-exclusion-audit.mjs`.
+- Local tests: NOT RUN (no local repository checkout in this run environment). PR CI is required before merge. Physical PC/tablet testing: NOT RUN; Chromium viewport regression remains the automated UI gate.
+- No user data, stored filters, market-data files, secrets, API keys, or workflow settings are modified.
+- Limitation: this does not create point-in-time market-cap history or delisted-stock universe coverage.
+- PR, head SHA, CI run, merge SHA, and Pages deployment status will be appended after verification.

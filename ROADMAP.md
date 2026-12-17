@@ -335,3 +335,15 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 목적: 월간 데이터의 달력 공백을 압축해 계산하는 오류를 CI에서 계속 차단한다.
 - 검증: PR CI에서 테스트 단계 성공을 확인한다. 물리 PC/태블릿 실기기 검증은 NOT RUN.
 - 범위: 테스트 실행 누락만 보완하며 제품 코드·사용자 데이터·시크릿은 변경하지 않는다.
+
+
+## 2026-12-17 — 최소 시가총액 필터의 결측 데이터 fail-closed 처리
+- 기준 main SHA: `d15d72baf32b1c28fa38e7ec59a8fef5235f0e03`.
+- 기능 브랜치: `chatgpt/reject-missing-market-cap`.
+- 문제: `D.MINCAP > 0`인 시장에서도 시가총액 결측값이 `bigEnough()`를 통과했다. 이는 최소 시가총액 조건을 켠 상태에서 데이터가 없는 종목을 적격으로 취급하는 fail-open 동작이다.
+- 변경: 양수 최소 시가총액 기준이 있으면 유한한 시가총액 관측치가 기준 이상인 경우에만 통과시킨다. 후보 제외 감사에서는 결측/비정상 시가총액을 `market-cap-missing-or-invalid`, 실제 기준 미달을 `below-minimum-market-cap`로 구분한다.
+- 영향 범위: `bigEnough()`를 사용하는 점수·랭킹 기반 전략에 공통 적용한다. 사용자 저장 필터, 저장 데이터, 시장 데이터, API 키·시크릿, workflow 설정은 변경하지 않는다.
+- 회귀 테스트: 결측 시가총액 거부, 제외 사유 구분, 기준 미달 거부를 `tests/candidate-exclusion-audit.mjs`에 추가한다. 기존 후보 제외 및 선택 유니버스 검증을 유지한다.
+- 검증: 로컬 checkout이 없는 실행 환경이므로 로컬 전체 테스트는 NOT RUN. PR CI에서 필수 회귀 및 Chromium 데스크톱/태블릿 뷰포트 테스트를 확인한다. 물리 PC/태블릿 실기기 검증은 NOT RUN.
+- 데이터 한계: 이 변경은 현재 데이터셋의 결측 시가총액을 보수적으로 제외할 뿐 point-in-time 시가총액이나 과거 상장/상폐 유니버스를 제공하지 않는다.
+- 다음 우선순위: 전체 전략별 후보 캡처·제외 감사 범위를 계속 확인하고, point-in-time 유니버스 및 가격 데이터 재배포 권한 blocker는 해결 증거가 확보될 때까지 BLOCKED로 유지한다.

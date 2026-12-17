@@ -183,6 +183,7 @@ export function rankAtWithReasons(t, cfg) {
     if (!(D.P[k]?.[t] > 0)) reason = 'price-missing-or-invalid';
     else if (!sc[k]) reason = 'factor-score-unavailable';
     else if (D.ALLOW && !D.ALLOW.has(k)) reason = 'outside-selected-universe';
+    else if (D.MINCAP > 0 && !Number.isFinite(D.CAP[k]?.[t])) reason = 'market-cap-missing-or-invalid';
     else if (!bigEnough(k, t)) reason = 'below-minimum-market-cap';
     else if (top && !top.has(k)) reason = 'outside-market-cap-percentile';
     const v = sc[k];

@@ -88,3 +88,12 @@
 - Automated Chromium desktop/tablet viewport tests: PASS. Physical PC/tablet device testing and local full test suite: NOT RUN in this execution environment.
 - Remaining blockers: point-in-time fundamentals and historical/delisted-stock universe coverage; Yahoo Finance redistribution permission; Korean monthly price history gap (2007-02 to 2009-04). No unsupported historical values or unlicensed automated price redistribution are introduced.
 - Next priority: audit and extend candidate inclusion/exclusion reason capture across every strategy family (current full candidate audit is concentrated in the custom/multifactor path); keep data-rights and point-in-time universe gaps BLOCKED pending verifiable sources.
+
+
+## 2026-12-18 — CI canonical full-suite coverage
+- Repository: https://github.com/sharehousegirls/invest-simulation-web
+- Feature branch: `chatgpt/ci-run-full-npm-suite-20261218`.
+- Scope: make the PR/main test job invoke `npm test` as the canonical Node + Python suite, avoiding omissions when `package.json` adds a test that the workflow does not explicitly list. Existing Playwright Chromium desktop/tablet browser checks remain separate.
+- Changes: `.github/workflows/deploy.yml`, `ROADMAP.md`, `DEVELOPMENT_LOG.md` only.
+- Safety: no application code, market data, user data, API keys, secrets, or workflow permissions changed.
+- Validation: pending PR CI; local suite NOT RUN (remote GitHub-only execution); physical PC/tablet NOT RUN.

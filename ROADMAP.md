@@ -350,3 +350,13 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - PR #57: https://github.com/sharehousegirls/invest-simulation-web/pull/57; 기능 head SHA `7106327018f096816b42a816370ff3df1fb8b447`; Squash merge SHA / main SHA `b48d981e97e117bbb56afccd70889f97539a4bdf`.
 - PR CI run `50048411274`: completed/success; Candidate exclusion audit, 저장 필터·CSV, 유니버스, 실행 스냅샷, Current Simulation, Historical Backtest, 데이터 품질, Chromium 데스크톱/태블릿 뷰포트 검증 전체 PASS. 로컬 전체 테스트 및 물리 PC/태블릿 실기기 검증 NOT RUN.
 - Main push / Pages workflow run `50048829243`: completed/success; test/deploy 및 `actions/deploy-pages@v4` SUCCESS. GitHub Pages 배포 완료.
+
+
+## 2026-12-17 — Effective strategy parameter snapshots
+- 기준 main SHA: `c687e19e85a4a767b16cee171d81ddcf42ed4766`.
+- 기능 브랜치: `chatgpt/effective-strategy-parameter-snapshots-20261217`.
+- 목적: 과거 백테스트 실행 스냅샷에 화면에서 선택한 값만이 아니라 실제 전략 빌더가 정규화한 최종 매개변수를 보존한다.
+- 변경: 자산배분·일반 팩터 전략은 기본값 적용 및 범위 보정 이후의 매개변수 객체를 반환하고, 멀티팩터 전략은 실제 실행 설정 객체를 반환한다. 스냅샷 생성 시 해당 객체를 JSON 복제해 실행 이후 UI 상태 변경과 분리한다.
+- 검증: 스냅샷 직렬화 테스트에 전략 매개변수 보존 검증 추가. PR CI에서 전체 테스트와 Chromium 데스크톱/태블릿 회귀 확인 예정.
+- 제한: 이 변경은 실행 설정 재현성을 개선하지만 point-in-time 가격·재무 데이터나 상장폐지 종목 유니버스를 생성하지 않는다.
+- PR/CI/병합/배포 결과는 확인 후 추가한다. 로컬 테스트 및 물리 PC/태블릿 실기기 검증은 현재 실행 환경에서 NOT RUN.

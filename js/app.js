@@ -178,7 +178,7 @@ function build(over = {}) {
     const c = { ...multiCfg(), ...over, flt: { ...(vals.flt || {}) } };
     c.reb = +c.reb; c.bySector = !!c.bySector;
     const [allow, ut] = univAllow(), tag = ut + ' · 필터 통과 전체';
-    return { name: s.name + tag, reb: c.reb, needs: s.needs, cfg: c,
+    return { name: s.name + tag, reb: c.reb, needs: s.needs, cfg: c, parameters: c,
       wf: () => { const f = s.fn(c); return t => { D.ALLOW = allow; try { const w = f(t); const audit = rankAtWithReasons(t, c); runAudit.push({ index: t, date: [...D.dates[t]], candidates: audit.rows.map(([ticker, score]) => ({ ticker, score })), excludedCandidates: audit.excluded, selectedTickers: Object.keys(w) }); recordAllocation(t, w); return w; } finally { D.ALLOW = null; } }; } };
   }
   s.ps.forEach(q => {
@@ -191,7 +191,7 @@ function build(over = {}) {
   if (p.f != null && p.s != null && p.f >= p.s) p.s = p.f + 1;
   // 한국 팩터: 대상 시장 제한(코스피/코스닥). 전략마다 자기 범위를 기억해 고정 비교에도 그대로 쓰인다.
   const [allow, tag] = cat === 'factor' ? univAllow() : [null, ''];
-  return { name: s.name + (p.a ? ' · ' + p.a : '') + tag, reb: +(p.reb || 1), needs: s.needs || [],
+  return { name: s.name + (p.a ? ' · ' + p.a : '') + tag, reb: +(p.reb || 1), needs: s.needs || [], parameters: p,
     wf: () => { const f = s.fn(p); return t => { D.ALLOW = allow; try { const w = f(t); recordAllocation(t, w); return w; } finally { D.ALLOW = null; } }; } };
 }
 
@@ -226,7 +226,7 @@ async function compute() {
     dataUpdated: D.updated || null,
     frequency: 'monthly',
     period: { start: [...D.dates[s]], end: [...D.dates[e]] },
-    strategy: { id: activeStrategy?.id || cat, name: me.name, category: cat, parameters: activeStrategy?.custom ? multiCfg() : (vals[activeStrategy?.id] || {}) },
+    strategy: { id: activeStrategy?.id || cat, name: me.name, category: cat, parameters: JSON.parse(JSON.stringify(me.parameters || {})) },
     universe: { label: univLabel(), marketPolicy: univKey(), companySelection: companySelection() },
     filters: vals.flt || {},
     rebalanceMonths: me.reb,

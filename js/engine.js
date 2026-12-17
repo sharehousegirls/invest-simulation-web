@@ -25,7 +25,7 @@ export const score13612 = (k, t) => 12 * mom(k, t, 1) + 4 * mom(k, t, 3) + 2 * m
 export const best = (ks, f, t) => ks.reduce((a, k) => (f(k, t) > f(a, t) ? k : a), ks[0]);
 
 // 그 시점 시가총액이 최소 기준 미만인 종목은 제외(지금 살아남은 큰 회사의 과거 초소형 시절을 사는 미래 정보 편향 방지)
-export const bigEnough = (k, t) => { const c = D.CAP[k]?.[t]; return !(D.MINCAP > 0) || !Number.isFinite(c) || c >= D.MINCAP; };
+export const bigEnough = (k, t) => { const c = D.CAP[k]?.[t]; return !(D.MINCAP > 0) || (Number.isFinite(c) && c >= D.MINCAP); };
 // 점수 상위 n개 동일 비중
 export const topN = (f, t, n) => {
   const a = D.SK.filter(k => (!D.ALLOW || D.ALLOW.has(k)) && bigEnough(k, t)).map(k => [k, f(k, t)]).filter(x => isFinite(x[1]) && D.P[x[0]][t] > 0)

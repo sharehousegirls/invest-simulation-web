@@ -347,3 +347,6 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 검증: 로컬 checkout이 없는 실행 환경이므로 로컬 전체 테스트는 NOT RUN. PR CI에서 필수 회귀 및 Chromium 데스크톱/태블릿 뷰포트 테스트를 확인한다. 물리 PC/태블릿 실기기 검증은 NOT RUN.
 - 데이터 한계: 이 변경은 현재 데이터셋의 결측 시가총액을 보수적으로 제외할 뿐 point-in-time 시가총액이나 과거 상장/상폐 유니버스를 제공하지 않는다.
 - 다음 우선순위: 전체 전략별 후보 캡처·제외 감사 범위를 계속 확인하고, point-in-time 유니버스 및 가격 데이터 재배포 권한 blocker는 해결 증거가 확보될 때까지 BLOCKED로 유지한다.
+- PR #57: https://github.com/sharehousegirls/invest-simulation-web/pull/57; 기능 head SHA `7106327018f096816b42a816370ff3df1fb8b447`; Squash merge SHA / main SHA `b48d981e97e117bbb56afccd70889f97539a4bdf`.
+- PR CI run `50048411274`: completed/success; Candidate exclusion audit, 저장 필터·CSV, 유니버스, 실행 스냅샷, Current Simulation, Historical Backtest, 데이터 품질, Chromium 데스크톱/태블릿 뷰포트 검증 전체 PASS. 로컬 전체 테스트 및 물리 PC/태블릿 실기기 검증 NOT RUN.
+- Main push / Pages workflow run `50048829243`: completed/success; test/deploy 및 `actions/deploy-pages@v4` SUCCESS. GitHub Pages 배포 완료.

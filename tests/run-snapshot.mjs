@@ -26,6 +26,7 @@ assert.equal(exported.schemaVersion, 1);
 assert.deepEqual(exported.rebalanceSnapshots[0].candidates, snapshot.rebalanceSnapshots[0].candidates);
 assert.equal(snapshot.rebalanceSnapshots[0].candidates.length, 2);
 assert.deepEqual(exported.allocationSnapshots[0].weights, { AAA: 0.6, BBB: 0.4 });
+assert.deepEqual(exported.strategy.parameters, { w: { value: 1 }, min: {} }, 'effective strategy parameters must survive snapshot export');
 assert.throws(() => createExecutionSnapshot({ ...input, allocationSnapshots: [{ index: 1, date: [2020, 1], weights: { AAA: 1.2 } }] }), /exceed 100%/);
 assert.throws(() => createExecutionSnapshot({ ...input, allocationSnapshots: [{ index: 1, date: [2020, 1], weights: { AAA: -0.1 } }] }), /invalid allocation weight/);
 assert.ok(Object.isFrozen(snapshot));

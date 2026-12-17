@@ -375,3 +375,12 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - Automated Chromium desktop/tablet viewport tests: PASS. Physical PC/tablet device testing and local full test suite: NOT RUN in this execution environment.
 - Remaining blockers: point-in-time fundamentals and historical/delisted-stock universe coverage; Yahoo Finance redistribution permission; Korean monthly price history gap (2007-02 to 2009-04). No unsupported historical values or unlicensed automated price redistribution are introduced.
 - Next priority: audit and extend candidate inclusion/exclusion reason capture across every strategy family (current full candidate audit is concentrated in the custom/multifactor path); keep data-rights and point-in-time universe gaps BLOCKED pending verifiable sources.
+
+
+## 2026-12-18 — CI executes the complete declared test suite
+- Feature branch: `chatgpt/ci-run-full-npm-suite-20261218`.
+- Scope: replace duplicated partial Node/Python workflow invocations with the repository's canonical `npm test` command, while retaining separate Chromium desktop/tablet browser regression steps.
+- Rationale: ensure every test listed in `package.json` runs in CI, including storage, export, market-data, anomaly, and calendar-continuity regressions; prevent drift between the declared suite and workflow steps.
+- No application logic, market data, user storage keys, credentials, secrets, or deployment settings changed.
+- PR: [#61](https://github.com/sharehousegirls/invest-simulation-web/pull/61); feature head at PR creation `75147089b6d66e1a719f6f932e82a082c2717c15` (documentation follow-up commit may advance head).
+- Validation: PR CI not yet surfaced by GitHub at initial query; recheck required. Local full suite NOT RUN in this remote-only execution. Physical PC/tablet testing NOT RUN; browser viewport checks remain in CI.

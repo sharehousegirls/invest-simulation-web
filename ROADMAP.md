@@ -382,4 +382,5 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - Scope: replace duplicated partial Node/Python workflow invocations with the repository's canonical `npm test` command, while retaining separate Chromium desktop/tablet browser regression steps.
 - Rationale: ensure every test listed in `package.json` runs in CI, including storage, export, market-data, anomaly, and calendar-continuity regressions; prevent drift between the declared suite and workflow steps.
 - No application logic, market data, user storage keys, credentials, secrets, or deployment settings changed.
-- Validation: CI pending; local full suite NOT RUN in this remote-only execution. Physical PC/tablet testing NOT RUN; browser viewport checks remain in CI.
+- PR: [#61](https://github.com/sharehousegirls/invest-simulation-web/pull/61); feature head at PR creation `75147089b6d66e1a719f6f932e82a082c2717c15` (documentation follow-up commit may advance head).
+- Validation: PR CI not yet surfaced by GitHub at initial query; recheck required. Local full suite NOT RUN in this remote-only execution. Physical PC/tablet testing NOT RUN; browser viewport checks remain in CI.

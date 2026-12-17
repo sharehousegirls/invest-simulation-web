@@ -34,14 +34,8 @@ jobs:
           python-version: '3.12'
       - name: Install Python test dependency
         run: python -m pip install pandas
-      - name: Data pipeline regression test
-        run: python tests/test_fetch.py
-      - name: Strategy smoke test
-        run: node tests/smoke.mjs
-      - name: Historical backtest calendar continuity regression test
-        run: node tests/backtest-calendar-continuity.mjs
-      - name: Company discovery logic test
-        run: node tests/company-logic.mjs
+      - name: Complete Node and Python regression suite
+        run: npm test
       - name: Company page JavaScript syntax check
         run: node --check js/companies.js
       - name: Current simulation UI syntax check

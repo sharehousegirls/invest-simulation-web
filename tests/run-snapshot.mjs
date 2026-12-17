@@ -32,6 +32,7 @@ assert.ok(Object.isFrozen(snapshot));
 assert.ok(Object.isFrozen(snapshot.rebalanceSnapshots[0].candidates[0]));
 input.rebalanceSnapshots[0].candidates[0].ticker = 'CHANGED';
 assert.equal(snapshot.rebalanceSnapshots[0].candidates[0].ticker, 'AAA');
+input.rebalanceSnapshots[0].candidates[0].ticker = 'AAA';
 assert.throws(() => createExecutionSnapshot({ ...input, rebalanceSnapshots: [{ index: 1, date: [2020, 1], candidates: [{ ticker: 'X', score: 1 }, { ticker: 'X', score: 2 }], selectedTickers: [] }] }), /duplicate/);
 assert.throws(() => createExecutionSnapshot({ ...input, rebalanceSnapshots: [{ index: 12, date: [2021, 1], candidates: [{ ticker: 'AAA', score: 88 }], selectedTickers: ['BBB'] }] }), /members of the captured candidate set/);
 assert.throws(() => createExecutionSnapshot({ ...input, rebalanceSnapshots: [{ index: 12, date: [2021, 1], candidates: [{ ticker: 'AAA', score: 88 }], selectedTickers: ['AAA', 'AAA'] }] }), /members of the captured candidate set/);

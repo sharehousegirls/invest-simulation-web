@@ -52,4 +52,11 @@
 - Local tests: NOT RUN (no local repository checkout in this run environment). PR CI is required before merge. Physical PC/tablet testing: NOT RUN; Chromium viewport regression remains the automated UI gate.
 - No user data, stored filters, market-data files, secrets, API keys, or workflow settings are modified.
 - Limitation: this does not create point-in-time market-cap history or delisted-stock universe coverage.
-- PR, head SHA, CI run, merge SHA, and Pages deployment status will be appended after verification.
+- PR: [#57](https://github.com/sharehousegirls/invest-simulation-web/pull/57).
+- Feature head SHA: `7106327018f096816b42a816370ff3df1fb8b447`.
+- PR CI run [50048411274](https://github.com/sharehousegirls/invest-simulation-web/actions/runs/50048411274): completed/success. All required Node/Python regressions, candidate exclusion audit, saved-filter/CSV, universe, execution snapshot, Current Simulation, Historical Backtest, data-quality checks, and Chromium desktop/tablet viewport tests PASS.
+- Squash merge: `merged=true`; merge SHA / main SHA `b48d981e97e117bbb56afccd70889f97539a4bdf`.
+- Feature branch `chatgpt/reject-missing-market-cap` remains on remote.
+- Main push / Pages workflow [50048829243](https://github.com/sharehousegirls/invest-simulation-web/actions/runs/50048829243): completed/success; test and deploy jobs PASS, including `actions/deploy-pages@v4`. Pages artifact verified.
+- Local full test suite and physical PC/tablet device testing: NOT RUN. Automated Chromium desktop/tablet viewport tests: PASS.
+- The change does not add point-in-time market-cap history or delisted-stock universe coverage.

@@ -360,3 +360,18 @@ PR: https://github.com/sharehousegirls/invest-simulation-web/pull/22
 - 검증: 스냅샷 직렬화 테스트에 전략 매개변수 보존 검증 추가. PR CI에서 전체 테스트와 Chromium 데스크톱/태블릿 회귀 확인 예정.
 - 제한: 이 변경은 실행 설정 재현성을 개선하지만 point-in-time 가격·재무 데이터나 상장폐지 종목 유니버스를 생성하지 않는다.
 - PR/CI/병합/배포 결과는 확인 후 추가한다. 로컬 테스트 및 물리 PC/태블릿 실기기 검증은 현재 실행 환경에서 NOT RUN.
+
+
+## 2026-12-18 — PR #59 effective strategy snapshot merge and Pages deployment
+- Repository: https://github.com/sharehousegirls/invest-simulation-web
+- Baseline main SHA: `58020c01a559b0f7613aaec681563851994c3528`.
+- Feature branch: `chatgpt/effective-strategy-parameter-snapshots-20261217`; PR #59: https://github.com/sharehousegirls/invest-simulation-web/pull/59.
+- Feature head SHA: `c14106b5586b0bc486280325de201520a6f7c45c`.
+- Scope: persist the effective, normalized strategy parameters used by Historical Backtest runs in immutable execution snapshots.
+- Diff review: PASS — four files only (`js/app.js`, `tests/run-snapshot.mjs`, `ROADMAP.md`, `DEVELOPMENT_LOG.md`); no secrets, API keys, settings, user-storage keys, market-data files, or real-trading functionality changed.
+- PR CI run [50082187972](https://github.com/sharehousegirls/invest-simulation-web/actions/runs/50082187972): completed/success. Test job completed with all 35 steps successful, including data pipeline, saved-filter/CSV, universe policy, execution snapshots, candidate exclusion, Current Simulation, Historical Backtest, data-quality, and Chromium desktop/tablet viewport regressions. PR deploy job was correctly skipped.
+- Actual Squash Merge: `merged=true`; merge commit / new main SHA: `58020c01a559b0f7613aaec681563851994c3528`. Remote feature branch retained.
+- Main push / GitHub Pages workflow [50120391571](https://github.com/sharehousegirls/invest-simulation-web/actions/runs/50120391571): completed/success. Test job 35/35 steps PASS; deploy job 13/13 steps PASS, including Pages artifact metadata verification and `actions/deploy-pages@v4` SUCCESS. GitHub Pages deployment for this main SHA is confirmed.
+- Automated Chromium desktop/tablet viewport tests: PASS. Physical PC/tablet device testing and local full test suite: NOT RUN in this execution environment.
+- Remaining blockers: point-in-time fundamentals and historical/delisted-stock universe coverage; Yahoo Finance redistribution permission; Korean monthly price history gap (2007-02 to 2009-04). No unsupported historical values or unlicensed automated price redistribution are introduced.
+- Next priority: audit and extend candidate inclusion/exclusion reason capture across every strategy family (current full candidate audit is concentrated in the custom/multifactor path); keep data-rights and point-in-time universe gaps BLOCKED pending verifiable sources.

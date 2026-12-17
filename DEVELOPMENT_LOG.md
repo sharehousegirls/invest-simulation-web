@@ -23,3 +23,20 @@
 - 배포 판정: main SHA `17b4ff276265c40e6a463e30526dd59978e46db2`에 대한 Pages workflow 성공으로 GitHub Pages 배포 완료를 확인했다. 라이브 사이트: https://sharehousegirls.github.io/invest-simulation-web/.
 - 현재 open PR: 없음. 확인된 미해결 데이터 제약은 Yahoo Finance 가격 재배포 권한 증빙 부재, 한국 월간 가격의 2007-02 → 2009-04 25개월 공백 및 point-in-time 상장/상폐 유니버스 부재다. 권한이 확인되지 않은 자동 가격 입력이나 복구되지 않은 과거 데이터 생성은 하지 않는다.
 - 다음 우선순위: 1단계 핵심 기능 중 point-in-time 유니버스 및 전체 전략별 후보 제외 사유의 실제 범위를 코드·테스트에서 다시 감사하고, 외부 데이터 권한이 필요한 부분은 BLOCKED로 유지한다. 2단계 통합·안정화 검증을 병행하되 신규 고도화는 보류한다.
+
+## 2026-12-17 — PR #55 실행 후보 스냅샷 무결성 검증
+
+- 기준 main SHA: `bba06cbd0b64e0e83dab6dadbbc895e305cac3bc`.
+- 기능 브랜치: `chatgpt/validate-candidate-snapshot-integrity`.
+- 기능 범위: `js/run-snapshot.js`에서 선택 티커가 캡처된 후보 집합의 유일한 구성원인지, 제외 후보의 티커·사유가 유효하고 통과 후보와 겹치지 않는지, 후보 캡처 범위 선언이 실제 스냅샷 내용과 일치하는지 검증한다.
+- 테스트: `tests/run-snapshot.mjs`에 선택 티커 누락/중복, 통과·제외 후보 중복, 후보 범위 선언 불일치 회귀 테스트를 추가했다.
+- 최초 PR CI run #190 (`49988902328`)은 스냅샷 불변성 테스트가 원본 fixture를 변경한 뒤 재사용한 문제로 실패했다. 테스트가 fixture를 복원하도록 수정한 최신 head에서 재검증했다.
+- PR #55 최신 head: `234f69e8fd8e110916f7cc6e186c73a3404464d9`.
+- PR CI run #191 (`49989053416`): completed / success. 필수 테스트 31개 단계, 저장 필터·CSV, 유니버스 경계값, 실행 스냅샷, 후보 제외 감사, Current Simulation, Historical Backtest, 데이터 품질, Chromium 데스크톱·태블릿 뷰포트 회귀 모두 PASS.
+- PR #55 실제 Squash Merge: `merged=true`; merge commit / main SHA `bba06cbd0b64e0e83dab6dadbbc895e305cac3bc`.
+- 기능 브랜치 `chatgpt/validate-candidate-snapshot-integrity`는 원격에 보존했다.
+- main push / Pages workflow #192, run `49989265424`: completed / success. test job SUCCESS, deploy job SUCCESS. Pages artifact metadata 확인 및 `actions/deploy-pages@v4` 모두 SUCCESS.
+- 물리 PC/태블릿 실기기 검증: NOT RUN. CI Chromium 데스크톱/태블릿 뷰포트 검증: PASS. 로컬 Node 테스트: NOT RUN (저장소 checkout 없는 실행 환경).
+- 변경 파일은 `js/run-snapshot.js`, `tests/run-snapshot.mjs` 두 개뿐이며 API 키·시크릿·설정·사용자 데이터는 변경하지 않았다.
+- 남은 핵심 과제: point-in-time 상장/상폐 유니버스 데이터, 전체 전략별 후보 제외 사유의 실제 범위, Yahoo Finance 가격 재배포 권한, 한국 월간 가격의 2007-02 → 2009-04 25개월 공백. 데이터 원본·권한이 확인되지 않은 과거 관측치 생성이나 자동 가격 재배포는 하지 않는다.
+- 다음 우선순위: 1단계 핵심 기능의 point-in-time 유니버스와 전체 전략 후보 감사 범위를 계속 확인한다. 데이터 권한 blocker는 BLOCKED로 유지하고 2단계 통합·안정화 검증을 병행한다.

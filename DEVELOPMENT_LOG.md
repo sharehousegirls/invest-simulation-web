@@ -60,3 +60,16 @@
 - Main push / Pages workflow [50048829243](https://github.com/sharehousegirls/invest-simulation-web/actions/runs/50048829243): completed/success; test and deploy jobs PASS, including `actions/deploy-pages@v4`. Pages artifact verified.
 - Local full test suite and physical PC/tablet device testing: NOT RUN. Automated Chromium desktop/tablet viewport tests: PASS.
 - The change does not add point-in-time market-cap history or delisted-stock universe coverage.
+
+
+## 2026-12-17 — Effective strategy parameter snapshots
+
+- Repository: https://github.com/sharehousegirls/invest-simulation-web
+- Baseline main SHA: `c687e19e85a4a767b16cee171d81ddcf42ed4766`.
+- Feature branch: `chatgpt/effective-strategy-parameter-snapshots-20261217`.
+- Scope: persist the effective, normalized strategy parameters used by the Historical Backtest builder, rather than only raw UI overrides.
+- Implementation: custom multifactor runs return their effective configuration; ordinary allocation/factor strategies return parameters after defaults and input normalization. Snapshot serialization copies that object so later UI edits cannot alter the captured run.
+- Regression: snapshot serialization asserts nested strategy parameters are preserved.
+- Local test suite and physical PC/tablet testing: NOT RUN in this environment; PR CI is the required gate.
+- No market data, user storage keys, API credentials, secrets, workflow settings, or live-trading functionality changed.
+- Limitation: this improves run reproducibility metadata only; it does not resolve point-in-time fundamentals, delisted-stock coverage, or Yahoo price redistribution rights.

@@ -96,4 +96,5 @@
 - Scope: make the PR/main test job invoke `npm test` as the canonical Node + Python suite, avoiding omissions when `package.json` adds a test that the workflow does not explicitly list. Existing Playwright Chromium desktop/tablet browser checks remain separate.
 - Changes: `.github/workflows/deploy.yml`, `ROADMAP.md`, `DEVELOPMENT_LOG.md` only.
 - Safety: no application code, market data, user data, API keys, secrets, or workflow permissions changed.
-- Validation: pending PR CI; local suite NOT RUN (remote GitHub-only execution); physical PC/tablet NOT RUN.
+- PR: [#61](https://github.com/sharehousegirls/invest-simulation-web/pull/61); initial feature head `75147089b6d66e1a719f6f932e82a082c2717c15`.
+- Initial PR CI lookup: no run surfaced yet; this is pending, not PASS or FAIL. Recheck the latest PR head before merge. Local suite NOT RUN; physical PC/tablet NOT RUN.

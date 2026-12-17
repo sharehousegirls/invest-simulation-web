@@ -33,11 +33,37 @@ export function createExecutionSnapshot(input) {
     }
     const seen = new Set();
     for (const candidate of row.candidates) {
-      if (!candidate || typeof candidate.ticker !== 'string' || !candidate.ticker || !Number.isFinite(candidate.score) || seen.has(candidate.ticker)) {
+      if (!candidate || typeof candidate.ticker !== 'string' || !candidate.ticker.trim() || candidate.ticker !== candidate.ticker.trim() || !Number.isFinite(candidate.score) || seen.has(candidate.ticker)) {
         throw new TypeError('invalid or duplicate candidate ticker');
       }
       seen.add(candidate.ticker);
     }
+    if (new Set(row.selectedTickers).size !== row.selectedTickers.length ||
+        row.selectedTickers.some(ticker => typeof ticker !== 'string' || !seen.has(ticker))) {
+      throw new TypeError('selected tickers must be unique members of the captured candidate set');
+    }
+    if (row.excludedCandidates !== undefined) {
+      if (!Array.isArray(row.excludedCandidates)) throw new TypeError('excludedCandidates must be an array');
+      const excludedSeen = new Set();
+      for (const excluded of row.excludedCandidates) {
+        if (!excluded || typeof excluded.ticker !== 'string' || !excluded.ticker.trim() ||
+            excluded.ticker !== excluded.ticker.trim() || typeof excluded.reason !== 'string' ||
+            !excluded.reason.trim() || seen.has(excluded.ticker) || excludedSeen.has(excluded.ticker)) {
+          throw new TypeError('invalid, duplicate, or overlapping excluded candidate');
+        }
+        excludedSeen.add(excluded.ticker);
+      }
+    }
+  }
+  if (copy.candidateScope === 'full-filter-pass-at-each-rebalance' && copy.rebalanceSnapshots.length === 0) {
+    throw new TypeError('full candidate scope requires at least one rebalance snapshot');
+  }
+  if (copy.candidateScope === 'not-captured-for-this-strategy' && copy.rebalanceSnapshots.length > 0) {
+    throw new TypeError('uncaptured candidate scope cannot contain candidate snapshots');
+  }
+  if (copy.candidateScope !== undefined &&
+      !['full-filter-pass-at-each-rebalance', 'not-captured-for-this-strategy'].includes(copy.candidateScope)) {
+    throw new TypeError('unknown candidate snapshot scope');
   }
   return deepFreeze({ schemaVersion: 1, ...copy });
 }

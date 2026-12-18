@@ -13,5 +13,6 @@
 - Remote feature branch remains preserved.
 - Local `npm test`: NOT RUN (remote GitHub Actions execution only).
 - Physical PC/tablet device testing: NOT RUN. Automated Chromium desktop/tablet viewport tests: PASS.
-- Post-merge Pages workflow: run [#205 / 50188024809](https://github.com/sharehousegirls/invest-simulation-web/actions/runs/50188024809), event `push`, head SHA matches the merge commit, currently QUEUED at the time of this record. Deployment is not yet confirmed.
+- Post-merge Pages workflow: run [#205 / 50188024809](https://github.com/sharehousegirls/invest-simulation-web/actions/runs/50188024809), event `push`, head SHA matches the merge commit. Rechecked on 2026-12-18: `completed / success`; test job `154863769708` SUCCESS and deploy job `154864108337` SUCCESS. Pages deployment is confirmed for main SHA `0495f70511ca1bee17301059122c39c726664dde`.
+- Live site: https://sharehousegirls.github.io/invest-simulation-web/ — deployment confirmed by the successful main-push Pages workflow; this verifies publication, not physical-device behavior.
 - Next priority after deployment verification: continue Phase 1 core completeness by auditing candidate inclusion/exclusion reason coverage across every strategy family. Keep point-in-time fundamentals/universe, historical delisted-stock coverage, Yahoo Finance redistribution rights, and the Korean monthly price gap blocked until supported by verifiable source data and permissions.
